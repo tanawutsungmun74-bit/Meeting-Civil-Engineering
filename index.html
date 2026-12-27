@@ -1,0 +1,1638 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MEETING 42 ปี วิศวกรรมโยธา — ผังโต๊ะและจองที่นั่ง</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Prompt:wght@300;400;500;600;700;800&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Prompt', 'Sarabun', 'sans-serif'],
+            serif: ['Cormorant Garamond', 'serif'],
+          },
+          colors: {
+            surface: '#F7F8FA',
+            navy: '#0B1D3A',
+            navyMid: '#13294B',
+            navyDark: '#061021',
+            gold: '#C89B3C',
+            goldBright: '#D4AF37',
+            goldSoft: '#F3D98B',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --bg-surface: #F7F8FA;
+      --navy-primary: #0B1D3A;
+      --navy-mid: #13294B;
+      --navy-dark: #061021;
+      --gold-accent: #C89B3C;
+      --gold-bright: #D4AF37;
+      --gold-soft: #F3D98B;
+    }
+
+    body {
+      background-color: var(--bg-surface);
+      color: #0F172A;
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+    }
+
+    .navy-gold-banner {
+      background: linear-gradient(120deg, #061021 0%, #0B1D3A 58%, #13294B 100%);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .navy-gold-banner::before {
+      content: '';
+      position: absolute;
+      right: 6%;
+      top: 50%;
+      width: 220px;
+      height: 220px;
+      transform: translateY(-50%);
+      border-radius: 9999px;
+      background:
+        radial-gradient(circle, rgba(243, 217, 139, 0.85) 0 24px, transparent 25px),
+        repeating-radial-gradient(circle, transparent 0 18px, rgba(212, 175, 55, 0.22) 19px 22px);
+      pointer-events: none;
+    }
+
+    .theater-canvas {
+      background:
+        radial-gradient(ellipse at top, rgba(212, 175, 55, 0.22) 0%, rgba(11, 29, 58, 0.96) 60%),
+        linear-gradient(180deg, #0B1D3A 0%, #061021 100%);
+      transform-origin: top center;
+      transition: transform 0.2s ease;
+    }
+
+    .table-circle {
+      transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.2s ease;
+    }
+    .table-circle:hover {
+      transform: translateY(-2px) scale(1.06);
+      z-index: 25;
+    }
+    .table-circle.dimmed {
+      opacity: 0.22;
+      filter: grayscale(0.75);
+    }
+    .table-circle.highlighted {
+      box-shadow: 0 0 0 3px #FFFFFF, 0 0 0 6px #D4AF37;
+      transform: scale(1.08);
+      z-index: 30;
+    }
+
+    .nav-tab.active {
+      color: #0B1D3A;
+      border-bottom-color: #C89B3C;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-surface text-slate-900">
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-navy/15 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <button type="button" data-page="home" class="nav-trigger text-left group">
+        <div class="text-lg sm:text-xl font-extrabold tracking-tight text-navy leading-none">
+          MEETING 42
+        </div>
+        <div class="text-[10px] tracking-[0.24em] text-gold uppercase mt-1">
+          CIVIL ENGINEERING
+        </div>
+      </button>
+
+      <nav class="flex items-center gap-5 sm:gap-7 h-full">
+        <button type="button" id="tab-home" data-page="home" class="nav-tab nav-trigger active h-full inline-flex items-center border-b-2 border-transparent text-sm font-medium text-slate-600 hover:text-navy transition">
+          หน้าหลัก
+        </button>
+        <button type="button" id="tab-map" data-page="map" class="nav-tab nav-trigger h-full inline-flex items-center border-b-2 border-transparent text-sm font-medium text-slate-600 hover:text-navy transition">
+          ผังโต๊ะ
+        </button>
+        <button type="button" id="tab-staff" data-page="staff" class="nav-tab nav-trigger h-full inline-flex items-center border-b-2 border-transparent text-sm font-medium text-slate-600 hover:text-navy transition">
+          สตาฟ
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl bg-navy text-goldSoft border border-gold/50 px-4 py-3 text-sm font-medium shadow-xl"></div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+    <!-- ==================== 1. หน้าหลัก ==================== -->
+    <section id="page-home" class="space-y-6">
+      <!-- Hero Card -->
+      <div class="rounded-3xl bg-white border border-navy/10 shadow-sm p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-6 space-y-4">
+          <div class="space-y-1">
+            <p class="text-xs uppercase tracking-[0.22em] text-gold font-semibold">กลับมารวมตัวพร้อมความอบอุ่น</p>
+            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-navy leading-tight">
+              MEETING 42
+            </h1>
+            <p class="text-2xl sm:text-3xl font-extrabold text-gold">
+              ปี วิศวกรรมโยธา
+            </p>
+          </div>
+          <div class="space-y-1.5 text-sm sm:text-base text-slate-700">
+            <p><strong class="text-navy">วันจัดงาน:</strong> วันเสาร์ที่ 27 กุมภาพันธ์ 2570</p>
+            <p><strong class="text-navy">สถานที่:</strong> Sherlyn: Glass House &amp; Garden</p>
+            <p><strong class="text-navy">รูปแบบโต๊ะ:</strong> โต๊ะละ 8 ท่าน (ทั้งหมด 35 โต๊ะ T01–T35)</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button type="button" data-page="map" class="nav-trigger px-5 py-2.5 rounded-xl bg-navy hover:bg-navyMid text-goldSoft font-semibold text-sm shadow transition border border-gold/40">
+              ดูชื่อและสถานะโต๊ะ
+            </button>
+            <button type="button" id="btn-open-booking-hero" class="px-5 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-navy font-semibold text-sm border border-navy/25 transition">
+              จองโต๊ะผ่าน LINE
+            </button>
+          </div>
+        </div>
+
+        <!-- Auto-advancing Navy Showcase Carousel -->
+        <div class="lg:col-span-6">
+          <div id="hero-carousel" class="relative rounded-2xl overflow-hidden bg-gradient-to-br from-navyDark via-navy to-navyMid text-white aspect-video shadow-lg border border-gold/40">
+            <div id="carousel-track" class="flex h-full w-full transition-transform duration-500 ease-out"></div>
+
+            <button type="button" id="carousel-prev" aria-label="สไลด์ก่อนหน้า" class="absolute left-2.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-navyDark/80 hover:bg-navy border border-gold/50 text-goldSoft flex items-center justify-center text-sm shadow transition">
+              ‹
+            </button>
+            <button type="button" id="carousel-next" aria-label="สไลด์ถัดไป" class="absolute right-2.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-navyDark/80 hover:bg-navy border border-gold/50 text-goldSoft flex items-center justify-center text-sm shadow transition">
+              ›
+            </button>
+
+            <div class="absolute bottom-2.5 left-3 right-3 z-20 flex items-center justify-between gap-2">
+              <div id="carousel-dots" class="flex items-center gap-1.5"></div>
+              <button type="button" id="carousel-toggle" class="px-2.5 py-0.5 rounded-full bg-navyDark/80 hover:bg-navy border border-gold/40 text-[11px] font-medium text-goldSoft transition">
+                หยุดชั่วคราว
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Single Pass / Pricing Banner -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <div class="lg:col-span-8 navy-gold-banner rounded-3xl p-6 sm:p-7 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md">
+          <div class="relative z-10 space-y-1.5">
+            <div class="flex items-baseline gap-2.5 flex-wrap">
+              <span class="text-2xl sm:text-3xl font-extrabold tracking-tight text-goldSoft">Single Pass &amp; โต๊ะ 8 ท่าน</span>
+              <span class="text-xs px-2.5 py-0.5 rounded-full bg-gold/20 text-goldSoft border border-gold/50 font-semibold">
+                เปิดรับจองแล้ว
+              </span>
+            </div>
+            <p class="text-sm text-slate-100">
+              <strong>STT (ทุกรุ่น) &amp; CE 01–26:</strong> 10,000 บาท/8 ท่าน &nbsp;•&nbsp;
+              <strong>CE 27–31:</strong> 8,000 บาท/8 ท่าน
+            </p>
+          </div>
+          <button type="button" id="btn-open-booking-banner" class="relative z-10 px-5 py-2.5 rounded-xl bg-goldBright hover:bg-goldSoft text-navyDark font-bold text-sm shadow transition whitespace-nowrap">
+            จองโต๊ะ
+          </button>
+        </div>
+
+        <div class="lg:col-span-4 rounded-3xl bg-white border border-navy/10 p-5 flex flex-col justify-center gap-2 shadow-sm">
+          <div class="flex items-center justify-between text-sm">
+            <span class="text-slate-600">STT ทุกรุ่น</span>
+            <span class="font-bold text-navy">10,000 บาท / 8 ท่าน</span>
+          </div>
+          <div class="flex items-center justify-between text-sm">
+            <span class="text-slate-600">CE 01–26</span>
+            <span class="font-bold text-navy">10,000 บาท / 8 ท่าน</span>
+          </div>
+          <div class="flex items-center justify-between text-sm">
+            <span class="text-slate-600">CE 27–31</span>
+            <span class="font-bold text-gold">8,000 บาท / 8 ท่าน</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Countdown Strip -->
+      <div class="rounded-2xl bg-white border border-navy/10 px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
+        <div class="text-sm font-bold text-navy">เปิดรับจองแล้ว</div>
+        <div class="text-center">
+          <div class="text-xs text-slate-500 mb-1">นับถอยหลังถึง 31 มกราคม 2570 (วันจัดงาน 27 กุมภาพันธ์ 2570)</div>
+          <div id="countdown-display" class="text-2xl sm:text-3xl font-extrabold tracking-wider text-navy tabular-nums">
+            -- วัน -- : -- : --
+          </div>
+        </div>
+        <div class="text-xs text-slate-500">อัปเดตสถานะโต๊ะแบบเรียลไทม์</div>
+      </div>
+
+      <!-- Table Booking Details Card -->
+      <div class="rounded-3xl bg-white border border-navy/10 p-6 sm:p-8 shadow-sm space-y-4">
+        <div class="text-xs uppercase tracking-[0.2em] text-gold font-semibold">การจองโต๊ะ</div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-navy">กลับมารวมตัวพร้อมความอบอุ่น</h2>
+        <p class="text-sm sm:text-base text-slate-600 max-w-2xl">
+          รายละเอียดราคาโต๊ะละ 8 ท่าน ตรวจสอบชื่อโต๊ะที่จองแล้วหรือยังว่างได้ในหน้าผังโต๊ะ และติดต่อทีมงานผ่าน LINE หรือ Google Form เพื่อยืนยันการจอง
+        </p>
+        <div class="flex flex-wrap gap-3 pt-1">
+          <button type="button" id="btn-open-booking-card" class="px-5 py-2.5 rounded-xl bg-navy hover:bg-navyMid text-goldSoft font-semibold text-sm shadow transition border border-gold/40">
+            จองโต๊ะและชำระเงิน ↗
+          </button>
+          <button type="button" data-page="map" class="nav-trigger px-5 py-2.5 rounded-xl border border-gold text-navy hover:bg-navy/5 font-semibold text-sm transition">
+            ดูผังโต๊ะ
+          </button>
+        </div>
+      </div>
+
+      <!-- Merch Order Bar below Table Booking -->
+      <div class="navy-gold-banner rounded-3xl p-6 sm:p-7 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md">
+        <div class="relative z-10 space-y-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs uppercase tracking-[0.2em] text-goldSoft font-semibold">MERCHANDISE</span>
+            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-gold/20 text-goldSoft border border-gold/50 font-semibold">
+              LIMITED EDITION
+            </span>
+          </div>
+          <h3 class="text-xl sm:text-2xl font-extrabold text-white">สั่งซื้อเสื้อและไฟแช็ก MEETING 42</h3>
+          <p class="text-xs sm:text-sm text-slate-200">
+            ของที่ระลึกประจำรุ่นวิศวกรรมโยธา เลือกช่องทางสั่งซื้อได้ทั้ง LINE และ Google Form
+          </p>
+        </div>
+        <button type="button" id="btn-open-merch-modal" class="relative z-10 px-5 py-2.5 rounded-xl bg-goldBright hover:bg-goldSoft text-navyDark font-bold text-sm shadow transition whitespace-nowrap">
+          สั่งซื้อเสื้อและไฟแช็ก
+        </button>
+      </div>
+
+      <!-- Venue & Save-Your-Seat CTA -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="rounded-3xl bg-white border border-navy/10 p-6 shadow-sm flex flex-col justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="text-xs uppercase tracking-[0.2em] text-gold font-semibold">SEE YOU HERE</div>
+            <h3 class="text-xl font-extrabold text-navy">สถานที่จัดงาน</h3>
+            <p class="text-sm text-slate-700 font-medium">Sherlyn: Glass House &amp; Garden</p>
+            <p class="text-xs text-slate-500">วันเสาร์ที่ 27 กุมภาพันธ์ 2570 • ภาควิชาวิศวกรรมโยธา</p>
+          </div>
+          <div>
+            <a href="https://maps.google.com/?q=Sherlyn+Glass+House+and+Garden" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-navy/25 text-navy hover:bg-navy/5 text-sm font-semibold transition">
+              เปิดแผนที่นำทาง ↗
+            </a>
+          </div>
+        </div>
+
+        <div class="rounded-3xl bg-navy text-white border border-gold/40 p-6 shadow-sm flex flex-col items-center justify-center text-center gap-3">
+          <div class="text-xs uppercase tracking-[0.22em] text-goldSoft">SAVE YOUR SEAT</div>
+          <h3 class="text-xl sm:text-2xl font-extrabold">กลับมารวมตัวพร้อมความอบอุ่น</h3>
+          <button type="button" data-page="map" class="nav-trigger px-5 py-2.5 rounded-xl bg-goldBright hover:bg-goldSoft text-navyDark font-bold text-sm shadow transition">
+            ดูชื่อและสถานะโต๊ะ
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. ผังโต๊ะ ==================== -->
+    <section id="page-map" class="hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-navy">ผังโต๊ะ MEETING 42</h1>
+          <p class="text-sm text-slate-600">ค้นหาชื่อโต๊ะและดูสถานะล่าสุด • ทั้งหมด 35 โต๊ะ (โต๊ะละ 8 ท่าน)</p>
+        </div>
+        <div class="flex flex-wrap gap-2 text-xs font-semibold">
+          <span class="px-3 py-1.5 rounded-full bg-navy text-goldSoft border border-gold/40" id="kpi-total">ทั้งหมด: 35 โต๊ะ</span>
+          <span class="px-3 py-1.5 rounded-full bg-white text-navy border border-navy/20" id="kpi-available">ว่าง: 35</span>
+          <span class="px-3 py-1.5 rounded-full bg-amber-100 text-navy border border-gold/50" id="kpi-reserved-paid">จอง/ขายแล้ว: 0</span>
+        </div>
+      </div>
+
+      <!-- Summary Accordion Bar -->
+      <div class="rounded-2xl overflow-hidden shadow-md border border-gold/45">
+        <button type="button" id="accordion-toggle" class="w-full px-5 py-4 text-left text-white flex items-center justify-between" style="background: linear-gradient(90deg, #061021 0%, #13294B 55%, #061021 100%);">
+          <div>
+            <p class="text-[11px] tracking-[0.18em] text-goldSoft uppercase">MEETING 42 • CIVIL ENGINEERING</p>
+            <p class="text-base sm:text-lg font-bold">ยอดจองแยกตามรุ่นและภาควิชา</p>
+          </div>
+          <span id="accordion-chevron" class="text-xl text-goldSoft transition-transform">⌄</span>
+        </button>
+        <div id="accordion-body" class="hidden bg-white p-5 border-t border-gold/30 grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+          <div class="rounded-xl bg-surface p-4 border border-navy/10">
+            <div class="text-xs text-slate-500">STT ทุกรุ่น (10,000 บาท)</div>
+            <div id="sum-stt" class="text-lg font-bold text-navy mt-1">0 / 4 โต๊ะ</div>
+          </div>
+          <div class="rounded-xl bg-surface p-4 border border-navy/10">
+            <div class="text-xs text-slate-500">CE 01–26 (10,000 บาท)</div>
+            <div id="sum-ce-vip" class="text-lg font-bold text-navy mt-1">0 / 26 โต๊ะ</div>
+          </div>
+          <div class="rounded-xl bg-surface p-4 border border-navy/10">
+            <div class="text-xs text-slate-500">CE 27–31 (8,000 บาท)</div>
+            <div id="sum-ce-std" class="text-lg font-bold text-gold mt-1">0 / 5 โต๊ะ</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter & Map Controls Card -->
+      <div class="rounded-3xl bg-white border border-navy/10 p-4 sm:p-6 shadow-sm space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+          <input id="search-input" type="text" placeholder="ค้นหาชื่อโต๊ะ / เลขโต๊ะ (เช่น T01, T12, T35)" class="sm:col-span-8 px-4 py-2.5 rounded-xl border border-navy/20 text-sm focus:outline-none focus:ring-2 focus:ring-gold" />
+          <select id="status-filter" class="sm:col-span-4 px-4 py-2.5 rounded-xl border border-navy/20 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-gold">
+            <option value="all">ทุกสถานะ</option>
+            <option value="available">ว่าง</option>
+            <option value="pending">กำลังทำรายการ / กำลังจอง</option>
+            <option value="sold">จองแล้ว / ขายแล้ว</option>
+          </select>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
+          <div class="flex flex-wrap items-center gap-3.5">
+            <span class="flex items-center gap-1.5">
+              <span class="w-4 h-4 rounded-full border-2 border-dashed border-goldBright bg-amber-50 inline-block"></span>
+              เส้นประ = กำลังทำรายการ
+            </span>
+            <span class="flex items-center gap-1.5">
+              <span class="w-4 h-4 rounded-full border-2 border-navy bg-goldSoft inline-block"></span>
+              เส้นทึบ = จองแล้ว / เต็ม
+            </span>
+            <span class="flex items-center gap-1.5">
+              <span class="w-4 h-4 rounded-full bg-white border border-gold inline-block"></span>
+              ว่าง
+            </span>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="btn-zoom-out" class="w-8 h-8 rounded-lg border border-navy/20 hover:bg-navy/5 font-bold text-navy">-</button>
+            <span id="zoom-label" class="px-2.5 py-1.5 rounded-lg bg-surface border border-navy/10 font-medium text-navy">ภาพรวม</span>
+            <button type="button" id="btn-zoom-in" class="w-8 h-8 rounded-lg border border-navy/20 hover:bg-navy/5 font-bold text-navy">+</button>
+            <button type="button" id="btn-reset-filters" class="px-3 py-1.5 rounded-lg border border-navy/20 hover:bg-navy/5 font-medium text-navy">ดูทุกโต๊ะ</button>
+          </div>
+        </div>
+
+        <!-- Theater Seating Canvas -->
+        <div class="overflow-x-auto rounded-2xl border border-gold/45 shadow-inner bg-navyDark p-2 sm:p-4">
+          <div id="theater-zoom-wrap" class="theater-canvas min-w-[760px] rounded-2xl p-5 sm:p-7 text-white relative border border-gold/30">
+            <!-- Top Header Inside Map -->
+            <div class="flex items-start justify-between mb-4">
+              <div class="px-4 py-2 rounded-xl bg-navy/90 border border-gold/60 text-xs font-bold tracking-wide text-goldSoft">
+                บาร์น้ำ
+              </div>
+              <div class="text-center">
+                <div class="text-2xl font-extrabold tracking-wide text-goldSoft">ผังที่นั่ง</div>
+                <div class="text-xs text-slate-200">*โต๊ะละ 8 ท่าน • 35 โต๊ะ (T01–T35)</div>
+              </div>
+              <div class="flex items-center gap-2">
+                <div class="px-4 py-2 rounded-xl bg-navy/90 border border-gold/60 text-xs font-bold tracking-wide text-goldSoft">
+                  ดนตรี
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-navy border border-gold/60 flex flex-col items-center justify-center leading-none">
+                  <span class="text-sm font-black text-goldSoft">42</span>
+                  <span class="text-[8px] tracking-widest text-slate-200">CE</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Main Seating Grid + STAGE -->
+            <div class="grid grid-cols-12 gap-4 items-stretch">
+              <div class="col-span-10 space-y-3">
+                <div id="tables-upper" class="space-y-2.5"></div>
+                <div class="w-full py-2.5 rounded-xl bg-navy/90 border border-gold/50 text-center text-sm font-bold tracking-[0.35em] text-goldSoft">
+                  ทาง เดิน
+                </div>
+                <div id="tables-lower" class="space-y-2.5"></div>
+              </div>
+
+              <div class="col-span-2 flex flex-col justify-between gap-3">
+                <div class="flex-1 rounded-2xl bg-gradient-to-b from-navyMid to-navy border-2 border-gold/70 flex items-center justify-center shadow-lg">
+                  <span class="text-xl sm:text-2xl font-black tracking-[0.35em] text-goldSoft" style="writing-mode: vertical-rl;">
+                    STAGE
+                  </span>
+                </div>
+                <div class="rounded-xl bg-navy border border-gold/60 p-2.5 text-center text-[11px] font-bold text-goldSoft leading-snug">
+                  ประตู<br />ลงทะเบียน
+                </div>
+              </div>
+            </div>
+
+            <!-- Bottom Zones -->
+            <div class="mt-5 pt-4 border-t border-gold/25 flex flex-wrap items-center justify-between gap-3">
+              <div class="px-5 py-2.5 rounded-xl bg-navy/90 border border-gold/60 text-xs font-bold text-goldSoft">
+                Back drop
+              </div>
+              <div class="flex items-center gap-2 text-xs text-goldSoft font-semibold">
+                <span class="w-7 h-7 rounded-lg bg-navy border border-gold/60 inline-flex items-center justify-center font-black">42</span>
+                <span>CIVIL ENGINEERING</span>
+              </div>
+              <div class="px-5 py-2.5 rounded-xl bg-navy/90 border border-gold/60 text-xs font-bold text-goldSoft">
+                Photo Booth
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. สตาฟ ==================== -->
+    <section id="page-staff" class="hidden space-y-5">
+      <div id="staff-login-card" class="max-w-md mx-auto rounded-3xl bg-white border border-navy/15 p-7 shadow-sm space-y-4">
+        <div class="space-y-1">
+          <div class="text-xs uppercase tracking-[0.2em] text-gold font-semibold">STAFF PORTAL</div>
+          <h2 class="text-2xl font-extrabold text-navy">เข้าสู่ระบบสตาฟ</h2>
+          <p class="text-xs text-slate-500">รหัสผ่านเริ่มต้น: <code class="bg-surface px-1.5 py-0.5 rounded text-navy">1234</code> หรือ <code class="bg-surface px-1.5 py-0.5 rounded text-navy">staff2570</code></p>
+        </div>
+        <form id="staff-login-form" class="space-y-3">
+          <input id="staff-password" type="password" placeholder="กรอกรหัสผ่านสตาฟ" class="w-full px-4 py-2.5 rounded-xl border border-navy/20 text-sm focus:outline-none focus:ring-2 focus:ring-gold" required />
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-navy hover:bg-navyMid text-goldSoft font-bold text-sm transition border border-gold/40">
+            เข้าสู่ระบบ
+          </button>
+        </form>
+        <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+          <span class="text-[11px] text-slate-400">พบปัญหาหน้าเว็บค้างหรือข้อมูลเพี้ยน?</span>
+          <button type="button" id="btn-clear-corrupt-cache" class="text-xs font-semibold text-red-700 hover:underline">
+            ล้างแคชที่เสีย / รีเซ็ต
+          </button>
+        </div>
+      </div>
+
+      <div id="staff-panel" class="hidden space-y-5">
+        <div class="rounded-3xl bg-white border border-navy/10 p-5 sm:p-6 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold text-navy">จัดการสถานะ สี และชื่อโต๊ะ (T01–T35)</h2>
+            <p class="text-xs text-slate-500">บันทึกอัตโนมัติลงเบราว์เซอร์ (localStorage) และสำรองข้อมูลเป็น JSON ได้</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btn-export-json" class="px-3.5 py-2 rounded-xl border border-navy/25 text-navy hover:bg-navy/5 text-xs font-semibold">ส่งออก JSON</button>
+            <label class="px-3.5 py-2 rounded-xl border border-navy/25 text-navy hover:bg-navy/5 text-xs font-semibold cursor-pointer">
+              นำเข้า JSON
+              <input id="input-import-json" type="file" accept="application/json" class="hidden" />
+            </label>
+            <button type="button" id="btn-reset-all" class="px-3.5 py-2 rounded-xl border border-red-300 text-red-700 hover:bg-red-50 text-xs font-semibold">รีเซ็ตทั้งหมด</button>
+            <button type="button" id="btn-staff-logout" class="px-3.5 py-2 rounded-xl bg-navy text-goldSoft text-xs font-semibold">ออกจากระบบ</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-5 rounded-3xl bg-white border border-navy/10 p-5 shadow-sm space-y-3 max-h-[560px] overflow-y-auto">
+            <div class="text-xs font-bold text-navy uppercase tracking-wider">รายชื่อโต๊ะทั้งหมด (35 โต๊ะ)</div>
+            <div id="staff-table-list" class="space-y-1.5"></div>
+          </div>
+
+          <form id="staff-edit-form" class="lg:col-span-7 rounded-3xl bg-white border border-navy/10 p-6 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-extrabold text-navy">แก้ไขโต๊ะ: <span id="st-code-label" class="text-gold">T01</span></h3>
+              <span id="st-tier-badge" class="text-xs px-2.5 py-1 rounded-full bg-navy text-goldSoft font-semibold">-</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">สถานะโต๊ะ</label>
+                <select id="st-status" class="w-full px-3.5 py-2.5 rounded-xl border border-navy/20 text-sm bg-white">
+                  <option value="available">ว่าง</option>
+                  <option value="pending">กำลังทำรายการ</option>
+                  <option value="sold">จองแล้ว</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">ราคา (บาท/8 ท่าน)</label>
+                <input id="st-price" type="number" class="w-full px-3.5 py-2.5 rounded-xl border border-navy/20 text-sm" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">ชื่อที่แสดงบนโต๊ะ</label>
+                <input id="st-custom-name" type="text" placeholder="เช่น T01 หรือ ชื่อรุ่น/ผู้จอง" class="w-full px-3.5 py-2.5 rounded-xl border border-navy/20 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">ผู้จอง / หมายเหตุ</label>
+                <input id="st-buyer" type="text" placeholder="ชื่อผู้ติดต่อ / รุ่น" class="w-full px-3.5 py-2.5 rounded-xl border border-navy/20 text-sm" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">สีพื้นโต๊ะ</label>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <input id="st-fill" type="color" class="w-10 h-10 rounded-lg border border-slate-300 cursor-pointer" />
+                  <button type="button" data-fill="#0B1D3A" class="swatch-btn px-2 py-1.5 rounded-lg bg-navy text-goldSoft text-xs font-semibold">กรม</button>
+                  <button type="button" data-fill="#F3D98B" class="swatch-btn px-2 py-1.5 rounded-lg bg-amber-100 text-navy text-xs font-semibold">ทอง</button>
+                  <button type="button" data-fill="#7F1D1D" class="swatch-btn px-2 py-1.5 rounded-lg bg-red-900 text-white text-xs font-semibold">แดงเบอร์กันดี</button>
+                  <button type="button" data-fill="#065F46" class="swatch-btn px-2 py-1.5 rounded-lg bg-emerald-800 text-white text-xs font-semibold">เขียวมรกต</button>
+                  <button type="button" data-fill="#CBD5E1" class="swatch-btn px-2 py-1.5 rounded-lg bg-slate-300 text-slate-900 text-xs font-semibold">เทาเงิน</button>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">สีขอบโต๊ะ</label>
+                <div class="flex items-center gap-2">
+                  <input id="st-border" type="color" class="w-10 h-10 rounded-lg border border-slate-300 cursor-pointer" />
+                  <button type="button" data-border="#D4AF37" class="border-swatch px-2.5 py-1.5 rounded-lg bg-amber-100 text-navy text-xs font-semibold">ทอง</button>
+                  <button type="button" data-border="#0B1D3A" class="border-swatch px-2.5 py-1.5 rounded-lg bg-slate-200 text-navy text-xs font-semibold">กรม</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-2 flex flex-wrap gap-3">
+              <button type="submit" class="px-6 py-2.5 rounded-xl bg-navy hover:bg-navyMid text-goldSoft font-bold text-sm border border-gold/40">
+                บันทึกการเปลี่ยนแปลง
+              </button>
+              <button type="button" id="btn-reset-one" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-semibold text-sm">
+                รีเซ็ตโต๊ะนี้
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Staff Carousel / Feed Manager -->
+      <div id="staff-carousel-manager" class="hidden rounded-3xl bg-white border border-navy/10 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-lg font-extrabold text-navy">จัดการโพสต์ / สไลด์หน้าหลัก (Carousel)</h3>
+            <p class="text-xs text-slate-500">เพิ่ม แก้ไข เรียงลำดับ หรือลบโพสต์ที่เลื่อนอัตโนมัติในกรอบกรมตรงกลาง (บันทึกใน localStorage)</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btn-add-slide" class="px-3.5 py-2 rounded-xl bg-navy text-goldSoft text-xs font-bold border border-gold/40">+ เพิ่มโพสต์ใหม่</button>
+            <button type="button" id="btn-reset-slides" class="px-3.5 py-2 rounded-xl border border-navy/25 text-navy hover:bg-navy/5 text-xs font-semibold">รีเซ็ตสไลด์เริ่มต้น</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div id="staff-slide-list" class="lg:col-span-5 space-y-2 max-h-[420px] overflow-y-auto"></div>
+
+          <form id="staff-slide-form" class="lg:col-span-7 rounded-2xl bg-surface border border-navy/10 p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="text-sm font-extrabold text-navy">แก้ไขโพสต์: <span id="slide-form-index" class="text-gold">#1</span></h4>
+              <button type="button" id="btn-delete-slide" class="px-3 py-1 rounded-lg border border-red-300 text-red-700 hover:bg-red-50 text-xs font-semibold">ลบโพสต์นี้</button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">ประเภทโพสต์</label>
+                <select id="sl-type" class="w-full px-3 py-2 rounded-xl border border-navy/20 text-sm bg-white">
+                  <option value="image">รูปภาพ (image)</option>
+                  <option value="youtube">วิดีโอ YouTube (youtube)</option>
+                  <option value="sponsor">สปอนเซอร์ (sponsor)</option>
+                  <option value="merch">เสื้อและไฟแช็ก (merch)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">หัวข้อโพสต์</label>
+                <input id="sl-title" type="text" class="w-full px-3 py-2 rounded-xl border border-navy/20 text-sm bg-white" required />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">คำบรรยายย่อย</label>
+              <input id="sl-subtitle" type="text" class="w-full px-3 py-2 rounded-xl border border-navy/20 text-sm bg-white" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">ลิงก์รูปภาพ / Data URL (สำหรับ image)</label>
+                <input id="sl-image" type="text" placeholder="https://... หรือ data:image/..." class="w-full px-3 py-2 rounded-xl border border-navy/20 text-sm bg-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">ลิงก์ YouTube (สำหรับ youtube)</label>
+                <input id="sl-youtube" type="text" placeholder="https://youtu.be/..." class="w-full px-3 py-2 rounded-xl border border-navy/20 text-sm bg-white" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">ข้อความปุ่ม (CTA Label)</label>
+                <input id="sl-cta-label" type="text" placeholder="เช่น กรอกฟอร์มสั่งซื้อ" class="w-full px-3 py-2 rounded-xl border border-navy/20 text-sm bg-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">ลิงก์ปุ่ม (CTA URL)</label>
+                <input id="sl-cta-url" type="text" placeholder="https://..." class="w-full px-3 py-2 rounded-xl border border-navy/20 text-sm bg-white" />
+              </div>
+            </div>
+
+            <div class="pt-1 flex justify-end">
+              <button type="submit" class="px-5 py-2 rounded-xl bg-navy hover:bg-navyMid text-goldSoft font-bold text-xs border border-gold/40">
+                บันทึกโพสต์นี้
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-navy/10 mt-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div><strong class="text-navy">MEETING 42</strong> • CIVIL ENGINEERING</div>
+      <div>#Meeting42CE • กลับมารวมตัวพร้อมความอบอุ่น • 27 กุมภาพันธ์ 2570</div>
+    </div>
+  </footer>
+
+  <!-- Booking / QR LINE Modal -->
+  <div id="booking-modal" class="fixed inset-0 z-50 hidden bg-navyDark/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-gold/40 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 id="modal-title" class="text-xl font-extrabold text-navy">จองโต๊ะ MEETING 42</h3>
+          <p id="modal-subtitle" class="text-xs text-slate-500 mt-0.5">STT &amp; CE 01–26: 10,000 บาท • CE 27–31: 8,000 บาท (8 ท่าน/โต๊ะ)</p>
+        </div>
+        <span id="modal-status-pill" class="text-xs px-2.5 py-1 rounded-full bg-amber-100 text-navy font-semibold">เปิดรับจอง</span>
+      </div>
+
+      <div class="rounded-2xl bg-surface border border-navy/10 p-4 space-y-2 text-sm">
+        <div class="flex justify-between">
+          <span class="text-slate-500">ราคาโต๊ะ</span>
+          <span id="modal-price" class="font-bold text-navy">8,000 – 10,000 บาท / 8 ท่าน</span>
+        </div>
+        <div class="flex justify-between gap-3">
+          <span class="text-slate-500">ผู้จอง / หมายเหตุ</span>
+          <span id="modal-buyer" class="font-medium text-slate-800 text-right">-</span>
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-dashed border-gold/70 p-4 text-center space-y-2 bg-navy/5">
+        <div class="text-xs font-bold text-navy">สแกน QR LINE เพื่อจองโต๊ะกับสตาฟ</div>
+        <div class="mx-auto w-36 h-36 rounded-xl bg-white border border-navy/15 p-2 flex items-center justify-center">
+          <!-- Clean inline SVG QR placeholder -->
+          <svg viewBox="0 0 100 100" class="w-full h-full text-navy" fill="currentColor" aria-label="LINE QR Code">
+            <rect x="6" y="6" width="26" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="6"/>
+            <rect x="14" y="14" width="10" height="10"/>
+            <rect x="68" y="6" width="26" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="6"/>
+            <rect x="76" y="14" width="10" height="10"/>
+            <rect x="6" y="68" width="26" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="6"/>
+            <rect x="14" y="76" width="10" height="10"/>
+            <rect x="42" y="10" width="8" height="8"/><rect x="54" y="18" width="8" height="8"/>
+            <rect x="42" y="30" width="12" height="8"/><rect x="10" y="42" width="10" height="8"/>
+            <rect x="28" y="42" width="14" height="10"/><rect x="50" y="44" width="14" height="12"/>
+            <rect x="72" y="42" width="10" height="10"/><rect x="86" y="50" width="8" height="12"/>
+            <rect x="42" y="64" width="10" height="12"/><rect x="60" y="68" width="12" height="10"/>
+            <rect x="76" y="74" width="16" height="16"/><rect x="44" y="84" width="18" height="8"/>
+          </svg>
+        </div>
+        <div class="text-[11px] text-slate-500">แจ้งรหัสโต๊ะและชื่อรุ่นกับทีมงาน</div>
+      </div>
+
+      <div class="flex flex-col gap-2 pt-1">
+        <div class="flex gap-2.5">
+          <a href="https://line.me/R/" target="_blank" rel="noopener" class="flex-1 text-center py-2.5 rounded-xl bg-navy hover:bg-navyMid text-goldSoft font-bold text-sm border border-gold/40">
+            เปิด LINE เพื่อจองโต๊ะ ↗
+          </a>
+          <button type="button" id="btn-close-modal" class="px-5 py-2.5 rounded-xl border border-navy/20 text-navy font-semibold text-sm hover:bg-slate-50">
+            ปิด
+          </button>
+        </div>
+        <a href="https://forms.gle/3ucFyspGTa3tqWvv8" target="_blank" rel="noopener" class="w-full text-center py-2.5 rounded-xl bg-goldBright hover:bg-goldSoft text-navyDark font-bold text-sm shadow transition">
+          จองผ่าน Google Form ↗
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Merch Channel Choice Modal -->
+  <div id="merch-modal" class="fixed inset-0 z-50 hidden bg-navyDark/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-gold/40 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 class="text-xl font-extrabold text-navy">สั่งซื้อเสื้อและไฟแช็ก</h3>
+          <p class="text-xs text-slate-500 mt-0.5">เลือกช่องทางที่สะดวกสำหรับสั่งซื้อของที่ระลึก MEETING 42</p>
+        </div>
+        <button type="button" id="btn-close-merch-modal" class="px-2.5 py-1 rounded-lg border border-navy/20 text-xs font-semibold text-navy hover:bg-slate-50">ปิด</button>
+      </div>
+
+      <div class="space-y-3 pt-1">
+        <button type="button" id="btn-merch-line" class="w-full py-3 px-4 rounded-2xl bg-navy hover:bg-navyMid text-goldSoft font-bold text-sm border border-gold/40 flex items-center justify-between transition">
+          <span>สั่งผ่าน LINE (ดู QR Code)</span>
+          <span>→</span>
+        </button>
+        <a href="https://forms.gle/wznqVo7S16WybnTr6" target="_blank" rel="noopener" class="w-full py-3 px-4 rounded-2xl bg-goldBright hover:bg-goldSoft text-navyDark font-bold text-sm flex items-center justify-between shadow transition">
+          <span>กรอกฟอร์ม Google Form</span>
+          <span>↗</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'meeting42_ce_tables_v5_clean';
+      const SLIDES_STORAGE_KEY = 'meeting42_ce_slides_v2_clean';
+      const STAFF_PASSWORDS = ['1234', 'staff2570'];
+      const COUNTDOWN_TARGET = new Date('2027-01-31T00:00:00+07:00').getTime();
+
+      // Exact 35-table stepped layout (T01-T35) with T33, T34, T35 right-aligned
+      const UPPER_ROWS = [
+        [null, null, 'T01', 'T02', 'T03'],
+        [null, 'T04', 'T05', 'T06', 'T07'],
+        ['T08', 'T09', 'T10', 'T11', 'T12'],
+        ['T13', 'T14', 'T15', 'T16', 'T17'],
+        ['T18', 'T19', 'T20', 'T21', 'T22'],
+      ];
+
+      const LOWER_ROWS = [
+        ['T23', 'T24', 'T25', 'T26', 'T27'],
+        ['T28', 'T29', 'T30', 'T31', 'T32'],
+        [null, null, 'T33', 'T34', 'T35'],
+      ];
+
+      // Build pricing metadata for all 35 tables:
+      // T01-T04: STT (10,000), T05-T30: CE 01-26 (10,000), T31-T35: CE 27-31 (8,000)
+      const SEAT_LAYOUT_META = Array.from({ length: 35 }, (_, idx) => {
+        const num = idx + 1;
+        const code = `T${String(num).padStart(2, '0')}`;
+        if (num <= 4) {
+          return { code, tierGroup: 'STT', tierLabel: 'STT ทุกรุ่น', defaultPrice: 10000 };
+        }
+        if (num <= 30) {
+          const ceIdx = String(num - 4).padStart(2, '0');
+          return { code, tierGroup: 'CE_VIP', tierLabel: `CE ${ceIdx}`, defaultPrice: 10000 };
+        }
+        const ceIdx = String(num - 4).padStart(2, '0');
+        return { code, tierGroup: 'CE_STD', tierLabel: `CE ${ceIdx}`, defaultPrice: 8000 };
+      });
+
+      const META_BY_CODE = Object.fromEntries(SEAT_LAYOUT_META.map((m) => [m.code, m]));
+
+      function createDefaultTables() {
+        const map = {};
+        SEAT_LAYOUT_META.forEach((meta) => {
+          map[meta.code] = {
+            code: meta.code,
+            customName: meta.code,
+            tierGroup: meta.tierGroup,
+            tierLabel: meta.tierLabel,
+            price: meta.defaultPrice,
+            status: 'available',
+            buyer: '',
+            fillColor: '#FFFFFF',
+            borderColor: '#C89B3C',
+          };
+        });
+        return map;
+      }
+
+      function buildHeroCoverDataUrl() {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+          <defs>
+            <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#061021"/>
+              <stop offset="55%" stop-color="#0B1D3A"/>
+              <stop offset="100%" stop-color="#13294B"/>
+            </linearGradient>
+          </defs>
+          <rect width="1280" height="720" fill="url(#bg)"/>
+          <circle cx="1040" cy="360" r="240" fill="none" stroke="#D4AF37" stroke-opacity="0.22" stroke-width="3"/>
+          <circle cx="1040" cy="360" r="150" fill="none" stroke="#F3D98B" stroke-opacity="0.35" stroke-width="2"/>
+          <text x="90" y="210" fill="#F3D98B" font-family="Prompt, sans-serif" font-size="28" letter-spacing="8">CIVIL ENGINEERING REUNION</text>
+          <text x="90" y="330" fill="#FFFFFF" font-family="Prompt, sans-serif" font-size="96" font-weight="800">MEETING 42</text>
+          <text x="90" y="425" fill="#D4AF37" font-family="Prompt, sans-serif" font-size="52" font-weight="700">หน้าหลักงาน Meeting 42</text>
+          <text x="90" y="510" fill="#E2E8F0" font-family="Prompt, sans-serif" font-size="30">กลับมารวมตัวพร้อมความอบอุ่น • 27 กุมภาพันธ์ 2570</text>
+        </svg>`;
+        return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+      }
+
+      const DEFAULT_SLIDES = [
+        {
+          id: 'slide-1',
+          type: 'image',
+          title: 'หน้าหลักงาน Meeting 42',
+          subtitle: 'กลับมารวมตัวพร้อมความอบอุ่น • 27 กุมภาพันธ์ 2570',
+          imageUrl: buildHeroCoverDataUrl(),
+          youtubeUrl: '',
+          ctaLabel: 'ดูผังโต๊ะ',
+          ctaUrl: '#map',
+        },
+        {
+          id: 'slide-2',
+          type: 'youtube',
+          title: 'บรรยากาศงาน & ไฮไลต์',
+          subtitle: 'รับชมคลิปตัวอย่างก่อนร่วมงานจริง',
+          imageUrl: '',
+          youtubeUrl: 'https://youtu.be/VNJ_7ynxTd4?si=dUGGb1gqB7Gep6ei',
+          ctaLabel: 'เปิดใน YouTube',
+          ctaUrl: 'https://youtu.be/VNJ_7ynxTd4?si=dUGGb1gqB7Gep6ei',
+        },
+        {
+          id: 'slide-3',
+          type: 'sponsor',
+          title: 'ผู้สนับสนุนหลักอย่างเป็นทางการ',
+          subtitle: 'ขอบคุณภาคีและรุ่นพี่วิศวกรรมโยธาที่ร่วมสนับสนุนงาน',
+          imageUrl: '',
+          youtubeUrl: '',
+          ctaLabel: 'ดูผังโต๊ะ',
+          ctaUrl: '#map',
+        },
+        {
+          id: 'slide-4',
+          type: 'merch',
+          title: 'สั่งซื้อเสื้อและไฟแช็ก MEETING 42',
+          subtitle: 'ของที่ระลึกจำนวนจำกัด เปิดรับจองผ่าน Google Form แล้ววันนี้',
+          imageUrl: '',
+          youtubeUrl: '',
+          ctaLabel: 'กรอกฟอร์มสั่งซื้อ',
+          ctaUrl: 'https://forms.gle/wznqVo7S16WybnTr6',
+        },
+      ];
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function parseYouTubeId(url) {
+        if (!url) return '';
+        const match = String(url).match(/(?:youtu\.be\/|v\/|embed\/|watch\?v=|&v=)([A-Za-z0-9_-]{11})/);
+        return match ? match[1] : '';
+      }
+
+      function loadSlides() {
+        try {
+          const raw = localStorage.getItem(SLIDES_STORAGE_KEY);
+          if (!raw) return DEFAULT_SLIDES.map((s) => ({ ...s }));
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed) || parsed.length === 0) return DEFAULT_SLIDES.map((s) => ({ ...s }));
+          return parsed;
+        } catch (_err) {
+          return DEFAULT_SLIDES.map((s) => ({ ...s }));
+        }
+      }
+
+      function saveSlides() {
+        try {
+          localStorage.setItem(SLIDES_STORAGE_KEY, JSON.stringify(slidesData));
+        } catch (_err) {
+          showToast('ไม่สามารถบันทึกสไลด์ลง localStorage ได้');
+        }
+      }
+
+      let slidesData = loadSlides();
+      let currentSlideIndex = 0;
+      let selectedSlideIndex = 0;
+      let carouselPaused = false;
+      let carouselTimer = null;
+
+      function renderCarousel() {
+        const track = document.getElementById('carousel-track');
+        const dots = document.getElementById('carousel-dots');
+        if (!track || !dots) return;
+
+        if (!slidesData.length) slidesData = DEFAULT_SLIDES.map((s) => ({ ...s }));
+        if (currentSlideIndex >= slidesData.length) currentSlideIndex = 0;
+
+        track.innerHTML = slidesData
+          .map((slide) => {
+            let mediaHtml = '';
+            if (slide.type === 'youtube') {
+              const vid = parseYouTubeId(slide.youtubeUrl);
+              const watchUrl = slide.youtubeUrl || 'https://youtu.be/VNJ_7ynxTd4?si=dUGGb1gqB7Gep6ei';
+              const thumbUrl = vid ? `https://img.youtube.com/vi/${encodeURIComponent(vid)}/hqdefault.jpg` : '';
+              mediaHtml = `
+                <div class="relative w-full h-full bg-gradient-to-br from-navyDark via-navy to-navyMid overflow-hidden">
+                  ${
+                    thumbUrl
+                      ? `<img src="${escapeHtml(thumbUrl)}" alt="${escapeHtml(slide.title)}" class="w-full h-full object-cover opacity-55" onerror="this.style.display='none'" />`
+                      : ''
+                  }
+                  <div class="absolute inset-0 bg-gradient-to-t from-navyDark/90 via-navy/50 to-navyDark/40 flex flex-col justify-between p-5 sm:p-6">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="px-2.5 py-1 rounded-full bg-gold/25 border border-gold/50 text-[11px] font-semibold text-goldSoft">YOUTUBE PREVIEW</span>
+                      <span class="text-[11px] text-slate-200">เปิดดูนอกแอปเพื่อเลี่ยงข้อจำกัด</span>
+                    </div>
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-5">
+                      <div class="flex items-center gap-3">
+                        <a href="${escapeHtml(watchUrl)}" target="_blank" rel="noopener" aria-label="เล่นวิดีโอบน YouTube" class="w-12 h-12 rounded-full bg-goldBright hover:bg-goldSoft text-navyDark flex items-center justify-center text-lg font-black shadow-lg shrink-0 transition">
+                          ▶
+                        </a>
+                        <div>
+                          <p class="text-lg sm:text-xl font-extrabold text-white leading-tight">${escapeHtml(slide.title)}</p>
+                          <p class="text-xs text-slate-200">${escapeHtml(slide.subtitle || 'รับชมคลิปตัวอย่างก่อนร่วมงานจริง')}</p>
+                        </div>
+                      </div>
+                      <a href="${escapeHtml(watchUrl)}" target="_blank" rel="noopener" class="px-4 py-2 rounded-xl bg-goldBright hover:bg-goldSoft text-navyDark font-bold text-xs shadow whitespace-nowrap text-center transition">
+                        ${escapeHtml(slide.ctaLabel || 'เปิดใน YouTube')} ↗
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              `;
+            } else if (slide.type === 'sponsor') {
+              mediaHtml = `
+                <div class="w-full h-full flex flex-col justify-between p-5 sm:p-6 bg-gradient-to-br from-navyDark via-navy to-navyMid">
+                  <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-1 rounded-full bg-gold/20 border border-gold/50 text-[11px] font-semibold text-goldSoft">OFFICIAL SPONSORS</span>
+                    <span class="text-[11px] text-goldSoft">MEETING 42</span>
+                  </div>
+                  <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 my-auto py-2">
+                    <div class="rounded-xl bg-white/10 border border-gold/35 p-3 text-center">
+                      <div class="text-xs font-extrabold text-goldSoft">DIAMOND</div>
+                      <div class="text-[11px] text-slate-200 mt-0.5">Sherlyn Glass House</div>
+                    </div>
+                    <div class="rounded-xl bg-white/10 border border-gold/35 p-3 text-center">
+                      <div class="text-xs font-extrabold text-goldSoft">GOLD</div>
+                      <div class="text-[11px] text-slate-200 mt-0.5">STT Alumni Club</div>
+                    </div>
+                    <div class="col-span-2 sm:col-span-1 rounded-xl bg-white/10 border border-gold/35 p-3 text-center">
+                      <div class="text-xs font-extrabold text-goldSoft">PARTNER</div>
+                      <div class="text-[11px] text-slate-200 mt-0.5">CE 42 Committee</div>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between text-xs text-slate-200">
+                    <span>${escapeHtml(slide.subtitle || '')}</span>
+                    ${slide.ctaUrl ? `<button type="button" data-slide-cta="${escapeHtml(slide.ctaUrl)}" class="underline text-goldSoft font-semibold">${escapeHtml(slide.ctaLabel || 'ดูเพิ่มเติม')}</button>` : ''}
+                  </div>
+                </div>
+              `;
+            } else if (slide.type === 'merch') {
+              mediaHtml = `
+                <div class="w-full h-full flex flex-col justify-between p-5 sm:p-6 bg-gradient-to-br from-navyMid via-navy to-navyDark">
+                  <span class="self-start px-2.5 py-1 rounded-full bg-goldBright text-navyDark text-[11px] font-extrabold">MERCHANDISE</span>
+                  <div class="space-y-1.5 my-auto">
+                    <h4 class="text-2xl sm:text-3xl font-extrabold text-goldSoft">${escapeHtml(slide.title)}</h4>
+                    <p class="text-xs sm:text-sm text-slate-200 max-w-lg">${escapeHtml(slide.subtitle || '')}</p>
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <a href="${escapeHtml(slide.ctaUrl || 'https://forms.gle/wznqVo7S16WybnTr6')}" target="_blank" rel="noopener" class="px-4 py-2 rounded-xl bg-goldBright hover:bg-goldSoft text-navyDark font-bold text-xs shadow transition">
+                      ${escapeHtml(slide.ctaLabel || 'กรอกฟอร์มสั่งซื้อ')} ↗
+                    </a>
+                  </div>
+                </div>
+              `;
+            } else {
+              mediaHtml = `
+                <div class="relative w-full h-full">
+                  ${slide.imageUrl ? `<img src="${escapeHtml(slide.imageUrl)}" alt="${escapeHtml(slide.title)}" class="w-full h-full object-cover" />` : ''}
+                  <div class="absolute inset-0 bg-gradient-to-t from-navyDark/85 via-navy/25 to-transparent flex flex-col justify-between p-5 sm:p-6">
+                    <div class="flex items-start justify-between gap-2">
+                      <span class="px-2.5 py-1 rounded-full bg-gold/25 border border-gold/50 text-[11px] font-semibold text-goldSoft">MEETING 42 • HIGHLIGHT</span>
+                      <button type="button" id="btn-share-link" class="px-3 py-1 rounded-full bg-navyDark/80 hover:bg-navyMid border border-gold/40 text-xs font-medium text-goldSoft transition">แชร์</button>
+                    </div>
+                    <div class="flex items-end justify-between gap-3 pb-5">
+                      <div>
+                        <p class="text-lg sm:text-xl font-extrabold text-white">${escapeHtml(slide.title)}</p>
+                        <p class="text-xs text-slate-200">${escapeHtml(slide.subtitle || '')}</p>
+                      </div>
+                      ${slide.ctaUrl ? `<button type="button" data-slide-cta="${escapeHtml(slide.ctaUrl)}" class="px-3.5 py-1.5 rounded-xl bg-goldBright text-navyDark font-bold text-xs whitespace-nowrap">${escapeHtml(slide.ctaLabel || 'ดูผังโต๊ะ')}</button>` : ''}
+                    </div>
+                  </div>
+                </div>
+              `;
+            }
+            return `<div class="min-w-full h-full relative shrink-0">${mediaHtml}</div>`;
+          })
+          .join('');
+
+        track.style.transform = `translateX(-${currentSlideIndex * 100}%)`;
+
+        dots.innerHTML = slidesData
+          .map(
+            (_s, idx) =>
+              `<button type="button" data-slide-dot="${idx}" aria-label="สไลด์ ${idx + 1}" class="h-2 rounded-full transition-all ${
+                idx === currentSlideIndex ? 'w-6 bg-goldBright' : 'w-2 bg-white/45 hover:bg-white/75'
+              }"></button>`
+          )
+          .join('');
+      }
+
+      function nextSlide() {
+        if (!slidesData.length) return;
+        currentSlideIndex = (currentSlideIndex + 1) % slidesData.length;
+        renderCarousel();
+      }
+
+      function prevSlide() {
+        if (!slidesData.length) return;
+        currentSlideIndex = (currentSlideIndex - 1 + slidesData.length) % slidesData.length;
+        renderCarousel();
+      }
+
+      function startCarouselTimer() {
+        clearInterval(carouselTimer);
+        carouselTimer = setInterval(() => {
+          if (!carouselPaused) nextSlide();
+        }, 4000);
+      }
+
+      function renderStaffSlideList() {
+        const listEl = document.getElementById('staff-slide-list');
+        if (!listEl) return;
+        if (selectedSlideIndex >= slidesData.length) selectedSlideIndex = 0;
+
+        listEl.innerHTML = slidesData
+          .map((s, idx) => {
+            const active = idx === selectedSlideIndex;
+            return `
+              <div class="p-3 rounded-xl border flex items-center justify-between gap-2 ${
+                active ? 'bg-navy text-goldSoft border-gold' : 'bg-surface text-slate-800 border-navy/10'
+              }">
+                <button type="button" data-select-slide="${idx}" class="text-left flex-1 min-w-0">
+                  <div class="text-xs font-bold truncate">#${idx + 1} • [${escapeHtml(s.type)}] ${escapeHtml(s.title)}</div>
+                  <div class="text-[11px] opacity-75 truncate">${escapeHtml(s.subtitle || '-')}</div>
+                </button>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" data-move-slide="${idx},-1" class="px-2 py-1 rounded bg-white/15 text-xs" title="เลื่อนขึ้น">↑</button>
+                  <button type="button" data-move-slide="${idx},1" class="px-2 py-1 rounded bg-white/15 text-xs" title="เลื่อนลง">↓</button>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      function selectStaffSlide(idx) {
+        if (!slidesData[idx]) return;
+        selectedSlideIndex = idx;
+        const s = slidesData[idx];
+        document.getElementById('slide-form-index').textContent = `#${idx + 1}`;
+        document.getElementById('sl-type').value = s.type || 'image';
+        document.getElementById('sl-title').value = s.title || '';
+        document.getElementById('sl-subtitle').value = s.subtitle || '';
+        document.getElementById('sl-image').value = s.imageUrl || '';
+        document.getElementById('sl-youtube').value = s.youtubeUrl || '';
+        document.getElementById('sl-cta-label').value = s.ctaLabel || '';
+        document.getElementById('sl-cta-url').value = s.ctaUrl || '';
+        renderStaffSlideList();
+      }
+
+      function loadTables() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultTables();
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return createDefaultTables();
+          const defaults = createDefaultTables();
+          const merged = {};
+          SEAT_LAYOUT_META.forEach((meta) => {
+            const item = parsed[meta.code];
+            merged[meta.code] = {
+              ...defaults[meta.code],
+              ...(item && typeof item === 'object' ? item : {}),
+              code: meta.code,
+            };
+          });
+          return merged;
+        } catch (_err) {
+          return createDefaultTables();
+        }
+      }
+
+      function saveTables() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(tablesData));
+        } catch (_err) {
+          showToast('ไม่สามารถบันทึกข้อมูลลง localStorage ได้');
+        }
+      }
+
+      function clearCorruptCache() {
+        try {
+          Object.keys(localStorage).forEach((k) => {
+            if (k.startsWith('meeting42_')) localStorage.removeItem(k);
+          });
+        } catch (_err) {
+          // ignore storage access issues
+        }
+        tablesData = createDefaultTables();
+        slidesData = DEFAULT_SLIDES.map((s) => ({ ...s }));
+        selectedStaffCode = 'T01';
+        selectedSlideIndex = 0;
+        currentSlideIndex = 0;
+        renderCarousel();
+        renderMap();
+        renderStaffList();
+        selectStaffTable('T01');
+        renderStaffSlideList();
+        selectStaffSlide(0);
+        showToast('ล้างแคชที่เสียและคืนค่าเริ่มต้น 35 โต๊ะแล้ว');
+      }
+
+      let tablesData = loadTables();
+      let selectedStaffCode = 'T01';
+      let zoomLevel = 1;
+      let toastTimer = null;
+
+      function showToast(message) {
+        const toast = document.getElementById('toast');
+        if (!toast) return;
+        toast.textContent = message;
+        toast.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+      }
+
+      function switchPage(page) {
+        ['home', 'map', 'staff'].forEach((p) => {
+          document.getElementById(`page-${p}`)?.classList.toggle('hidden', p !== page);
+          document.getElementById(`tab-${p}`)?.classList.toggle('active', p === page);
+        });
+        if (page === 'map') renderMap();
+        if (page === 'staff') renderStaffList();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function setZoom(nextZoom) {
+        zoomLevel = Math.min(1.25, Math.max(0.8, Number(nextZoom.toFixed(2))));
+        const wrap = document.getElementById('theater-zoom-wrap');
+        const label = document.getElementById('zoom-label');
+        if (wrap) wrap.style.transform = `scale(${zoomLevel})`;
+        if (label) label.textContent = zoomLevel === 1 ? 'ภาพรวม' : `${Math.round(zoomLevel * 100)}%`;
+      }
+
+      function computeTableStyle(t) {
+        let bg = t.fillColor || '#FFFFFF';
+        let borderStyle = `2px solid ${t.borderColor || '#C89B3C'}`;
+
+        if (t.status === 'pending') {
+          bg = t.fillColor && t.fillColor !== '#FFFFFF' ? t.fillColor : '#FEF3C7';
+          borderStyle = `2.5px dashed ${t.borderColor || '#D4AF37'}`;
+        } else if (t.status === 'sold') {
+          bg = t.fillColor && t.fillColor !== '#FFFFFF' ? t.fillColor : '#F3D98B';
+          borderStyle = `2.5px solid ${t.borderColor || '#0B1D3A'}`;
+        }
+
+        const hex = String(bg).replace('#', '');
+        const r = parseInt(hex.substring(0, 2), 16) || 255;
+        const g = parseInt(hex.substring(2, 4), 16) || 255;
+        const b = parseInt(hex.substring(4, 6), 16) || 255;
+        const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+        const textColor = lum < 0.45 ? '#F8FAFC' : '#0F172A';
+
+        return { bg, borderStyle, textColor };
+      }
+
+      function buildRowElement(codes, query, statusFilter) {
+        const rowEl = document.createElement('div');
+        rowEl.className = 'grid grid-cols-5 gap-3 sm:gap-5 max-w-[490px] mx-auto justify-items-center';
+
+        codes.forEach((code) => {
+          if (!code) {
+            const spacer = document.createElement('div');
+            spacer.className = 'w-16 h-16 sm:w-[74px] sm:h-[74px] rounded-full border border-dashed border-gold/15 bg-navy/20 select-none';
+            spacer.setAttribute('aria-hidden', 'true');
+            rowEl.appendChild(spacer);
+            return;
+          }
+
+          const t = tablesData[code] || createDefaultTables()[code];
+          const matchesQuery =
+            !query ||
+            t.code.toLowerCase().includes(query) ||
+            String(t.customName || '').toLowerCase().includes(query) ||
+            String(t.buyer || '').toLowerCase().includes(query);
+          const matchesStatus = statusFilter === 'all' || t.status === statusFilter;
+          const isMatch = matchesQuery && matchesStatus;
+
+          const { bg, borderStyle, textColor } = computeTableStyle(t);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.tableCode = code;
+          btn.className = `table-circle w-16 h-16 sm:w-[74px] sm:h-[74px] rounded-full flex flex-col items-center justify-center px-1 text-center shadow-md ${!isMatch ? 'dimmed' : ''} ${query && isMatch ? 'highlighted' : ''}`;
+          btn.style.backgroundColor = bg;
+          btn.style.border = borderStyle;
+          btn.style.color = textColor;
+
+          const statusText = t.status === 'sold' ? 'เต็ม' : t.status === 'pending' ? 'จอง' : 'ว่าง';
+          btn.innerHTML = `<span class="text-[11px] sm:text-xs font-extrabold leading-tight break-words">${escapeHtml(t.customName || t.code)}</span><span class="text-[9px] opacity-80 mt-0.5">${statusText}</span>`;
+          rowEl.appendChild(btn);
+        });
+
+        return rowEl;
+      }
+
+      function renderMap() {
+        const query = String(document.getElementById('search-input')?.value || '').trim().toLowerCase();
+        const statusFilter = document.getElementById('status-filter')?.value || 'all';
+
+        const upperEl = document.getElementById('tables-upper');
+        const lowerEl = document.getElementById('tables-lower');
+        if (!upperEl || !lowerEl) return;
+
+        upperEl.innerHTML = '';
+        lowerEl.innerHTML = '';
+        UPPER_ROWS.forEach((row) => upperEl.appendChild(buildRowElement(row, query, statusFilter)));
+        LOWER_ROWS.forEach((row) => lowerEl.appendChild(buildRowElement(row, query, statusFilter)));
+
+        const list = SEAT_LAYOUT_META.map((m) => tablesData[m.code]);
+        const availableCount = list.filter((t) => t.status === 'available').length;
+        const reservedPaidCount = list.filter((t) => t.status !== 'available').length;
+
+        document.getElementById('kpi-total').textContent = `ทั้งหมด: ${list.length} โต๊ะ`;
+        document.getElementById('kpi-available').textContent = `ว่าง: ${availableCount}`;
+        document.getElementById('kpi-reserved-paid').textContent = `จอง/ขายแล้ว: ${reservedPaidCount}`;
+
+        const summarize = (group) => {
+          const subset = list.filter((t) => t.tierGroup === group);
+          const taken = subset.filter((t) => t.status !== 'available').length;
+          return `${taken} / ${subset.length} โต๊ะ`;
+        };
+        document.getElementById('sum-stt').textContent = summarize('STT');
+        document.getElementById('sum-ce-vip').textContent = summarize('CE_VIP');
+        document.getElementById('sum-ce-std').textContent = summarize('CE_STD');
+      }
+
+      function openBookingModal(code) {
+        const modal = document.getElementById('booking-modal');
+        if (!modal) return;
+
+        if (!code || !tablesData[code]) {
+          document.getElementById('modal-title').textContent = 'จองโต๊ะ MEETING 42';
+          document.getElementById('modal-subtitle').textContent = 'STT & CE 01–26: 10,000 บาท • CE 27–31: 8,000 บาท (8 ท่าน/โต๊ะ)';
+          document.getElementById('modal-status-pill').textContent = 'เปิดรับจอง';
+          document.getElementById('modal-price').textContent = '8,000 – 10,000 บาท / 8 ท่าน';
+          document.getElementById('modal-buyer').textContent = 'เลือกโต๊ะบนผังเพื่อดูรายละเอียด';
+        } else {
+          const t = tablesData[code];
+          document.getElementById('modal-title').textContent = t.customName || t.code;
+          document.getElementById('modal-subtitle').textContent = `${t.code} • ${t.tierLabel} • โต๊ะละ 8 ท่าน`;
+          document.getElementById('modal-status-pill').textContent =
+            t.status === 'sold' ? 'จองแล้ว' : t.status === 'pending' ? 'กำลังทำรายการ' : 'ว่าง';
+          document.getElementById('modal-price').textContent = `${Number(t.price || 10000).toLocaleString()} บาท / 8 ท่าน`;
+          document.getElementById('modal-buyer').textContent = t.buyer || '-';
+        }
+        modal.classList.remove('hidden');
+      }
+
+      function closeBookingModal() {
+        document.getElementById('booking-modal')?.classList.add('hidden');
+      }
+
+      function renderStaffList() {
+        const container = document.getElementById('staff-table-list');
+        if (!container) return;
+        container.innerHTML = '';
+
+        SEAT_LAYOUT_META.forEach((meta) => {
+          const t = tablesData[meta.code];
+          const active = t.code === selectedStaffCode;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.staffCode = t.code;
+          btn.className = `w-full px-3.5 py-2.5 rounded-xl border text-left flex items-center justify-between text-xs transition ${
+            active
+              ? 'bg-navy text-goldSoft border-gold font-bold'
+              : 'bg-surface text-slate-800 border-navy/10 hover:bg-navy/5'
+          }`;
+          const statusLabel = t.status === 'sold' ? 'จองแล้ว' : t.status === 'pending' ? 'กำลังทำรายการ' : 'ว่าง';
+          btn.innerHTML = `<span>${escapeHtml(t.customName || t.code)} <span class="opacity-70">(${t.code})</span></span><span>${statusLabel}</span>`;
+          container.appendChild(btn);
+        });
+      }
+
+      function selectStaffTable(code) {
+        if (!META_BY_CODE[code]) return;
+        selectedStaffCode = code;
+        const t = tablesData[code];
+        document.getElementById('st-code-label').textContent = t.code;
+        document.getElementById('st-tier-badge').textContent = t.tierLabel;
+        document.getElementById('st-status').value = t.status;
+        document.getElementById('st-price').value = t.price;
+        document.getElementById('st-custom-name').value = t.customName || t.code;
+        document.getElementById('st-buyer').value = t.buyer || '';
+        document.getElementById('st-fill').value = t.fillColor || '#FFFFFF';
+        document.getElementById('st-border').value = t.borderColor || '#C89B3C';
+        renderStaffList();
+      }
+
+      function updateCountdown() {
+        const el = document.getElementById('countdown-display');
+        if (!el) return;
+        const diff = COUNTDOWN_TARGET - Date.now();
+        if (diff <= 0) {
+          el.textContent = 'ครบกำหนด 31 ม.ค. 2570 แล้ว';
+          return;
+        }
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const mins = Math.floor((diff / (1000 * 60)) % 60);
+        const secs = Math.floor((diff / 1000) % 60);
+        const pad = (n) => String(n).padStart(2, '0');
+        el.textContent = `${days} วัน ${pad(hours)} : ${pad(mins)} : ${pad(secs)}`;
+      }
+
+      function bindEvents() {
+        document.addEventListener('click', (event) => {
+          const navBtn = event.target.closest('.nav-trigger');
+          if (navBtn && navBtn.dataset.page) {
+            switchPage(navBtn.dataset.page);
+            return;
+          }
+
+          const tableBtn = event.target.closest('[data-table-code]');
+          if (tableBtn) {
+            openBookingModal(tableBtn.dataset.tableCode);
+            return;
+          }
+
+          const dotBtn = event.target.closest('[data-slide-dot]');
+          if (dotBtn) {
+            currentSlideIndex = Number(dotBtn.dataset.slideDot) || 0;
+            renderCarousel();
+            return;
+          }
+
+          const ctaBtn = event.target.closest('[data-slide-cta]');
+          if (ctaBtn) {
+            const url = ctaBtn.dataset.slideCta;
+            if (url === '#map') switchPage('map');
+            else if (url) window.open(url, '_blank', 'noopener');
+            return;
+          }
+
+          const selSlide = event.target.closest('[data-select-slide]');
+          if (selSlide) {
+            selectStaffSlide(Number(selSlide.dataset.selectSlide) || 0);
+            return;
+          }
+
+          const moveSlide = event.target.closest('[data-move-slide]');
+          if (moveSlide) {
+            const [idxStr, deltaStr] = moveSlide.dataset.moveSlide.split(',');
+            const idx = Number(idxStr);
+            const delta = Number(deltaStr);
+            const targetIdx = idx + delta;
+            if (targetIdx >= 0 && targetIdx < slidesData.length) {
+              const temp = slidesData[idx];
+              slidesData[idx] = slidesData[targetIdx];
+              slidesData[targetIdx] = temp;
+              selectedSlideIndex = targetIdx;
+              saveSlides();
+              renderCarousel();
+              renderStaffSlideList();
+            }
+            return;
+          }
+
+          const staffBtn = event.target.closest('[data-staff-code]');
+          if (staffBtn) {
+            selectStaffTable(staffBtn.dataset.staffCode);
+            return;
+          }
+
+          const fillSwatch = event.target.closest('.swatch-btn');
+          if (fillSwatch && fillSwatch.dataset.fill) {
+            document.getElementById('st-fill').value = fillSwatch.dataset.fill;
+            return;
+          }
+
+          const borderSwatch = event.target.closest('.border-swatch');
+          if (borderSwatch && borderSwatch.dataset.border) {
+            document.getElementById('st-border').value = borderSwatch.dataset.border;
+            return;
+          }
+
+          if (event.target.id === 'booking-modal') {
+            closeBookingModal();
+          }
+          if (event.target.id === 'merch-modal') {
+            document.getElementById('merch-modal')?.classList.add('hidden');
+          }
+        });
+
+        document.getElementById('carousel-prev')?.addEventListener('click', prevSlide);
+        document.getElementById('carousel-next')?.addEventListener('click', nextSlide);
+        document.getElementById('carousel-toggle')?.addEventListener('click', (e) => {
+          carouselPaused = !carouselPaused;
+          e.currentTarget.textContent = carouselPaused ? 'เล่นต่อ' : 'หยุดชั่วคราว';
+        });
+
+        const heroCarousel = document.getElementById('hero-carousel');
+        heroCarousel?.addEventListener('mouseenter', () => {
+          carouselPaused = true;
+        });
+        heroCarousel?.addEventListener('mouseleave', () => {
+          const btn = document.getElementById('carousel-toggle');
+          carouselPaused = btn ? btn.textContent === 'เล่นต่อ' : false;
+        });
+
+        document.getElementById('btn-open-merch-modal')?.addEventListener('click', () => {
+          document.getElementById('merch-modal')?.classList.remove('hidden');
+        });
+        document.getElementById('btn-close-merch-modal')?.addEventListener('click', () => {
+          document.getElementById('merch-modal')?.classList.add('hidden');
+        });
+        document.getElementById('btn-merch-line')?.addEventListener('click', () => {
+          document.getElementById('merch-modal')?.classList.add('hidden');
+          openBookingModal(null);
+        });
+
+        document.getElementById('btn-add-slide')?.addEventListener('click', () => {
+          slidesData.push({
+            id: `slide-${Date.now()}`,
+            type: 'image',
+            title: 'โพสต์ใหม่ MEETING 42',
+            subtitle: 'รายละเอียดกิจกรรม',
+            imageUrl: buildHeroCoverDataUrl(),
+            youtubeUrl: '',
+            ctaLabel: 'ดูผังโต๊ะ',
+            ctaUrl: '#map',
+          });
+          selectedSlideIndex = slidesData.length - 1;
+          currentSlideIndex = selectedSlideIndex;
+          saveSlides();
+          renderCarousel();
+          renderStaffSlideList();
+          selectStaffSlide(selectedSlideIndex);
+          showToast('เพิ่มโพสต์ใหม่แล้ว');
+        });
+
+        document.getElementById('btn-reset-slides')?.addEventListener('click', () => {
+          slidesData = DEFAULT_SLIDES.map((s) => ({ ...s }));
+          selectedSlideIndex = 0;
+          currentSlideIndex = 0;
+          saveSlides();
+          renderCarousel();
+          renderStaffSlideList();
+          selectStaffSlide(0);
+          showToast('รีเซ็ตสไลด์เริ่มต้น 4 หน้าแล้ว');
+        });
+
+        document.getElementById('btn-delete-slide')?.addEventListener('click', () => {
+          if (slidesData.length <= 1) {
+            showToast('ต้องมีโพสต์อย่างน้อย 1 หน้า');
+            return;
+          }
+          slidesData.splice(selectedSlideIndex, 1);
+          selectedSlideIndex = Math.max(0, selectedSlideIndex - 1);
+          currentSlideIndex = selectedSlideIndex;
+          saveSlides();
+          renderCarousel();
+          renderStaffSlideList();
+          selectStaffSlide(selectedSlideIndex);
+          showToast('ลบโพสต์เรียบร้อยแล้ว');
+        });
+
+        document.getElementById('staff-slide-form')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const s = slidesData[selectedSlideIndex];
+          if (!s) return;
+          s.type = document.getElementById('sl-type').value;
+          s.title = String(document.getElementById('sl-title').value || '').trim() || 'MEETING 42';
+          s.subtitle = String(document.getElementById('sl-subtitle').value || '').trim();
+          s.imageUrl = String(document.getElementById('sl-image').value || '').trim();
+          s.youtubeUrl = String(document.getElementById('sl-youtube').value || '').trim();
+          s.ctaLabel = String(document.getElementById('sl-cta-label').value || '').trim();
+          s.ctaUrl = String(document.getElementById('sl-cta-url').value || '').trim();
+          saveSlides();
+          renderCarousel();
+          renderStaffSlideList();
+          showToast(`บันทึกโพสต์ #${selectedSlideIndex + 1} แล้ว`);
+        });
+
+        document.getElementById('btn-open-booking-hero')?.addEventListener('click', () => openBookingModal(null));
+        document.getElementById('btn-open-booking-banner')?.addEventListener('click', () => openBookingModal(null));
+        document.getElementById('btn-open-booking-card')?.addEventListener('click', () => openBookingModal(null));
+        document.getElementById('btn-close-modal')?.addEventListener('click', closeBookingModal);
+
+        document.getElementById('btn-share-link')?.addEventListener('click', () => {
+          try {
+            const temp = document.createElement('input');
+            temp.value = window.location.href;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast('คัดลอกลิงก์แล้ว');
+          } catch (_err) {
+            showToast('ไม่สามารถคัดลอกลิงก์ได้');
+          }
+        });
+
+        document.getElementById('accordion-toggle')?.addEventListener('click', () => {
+          const body = document.getElementById('accordion-body');
+          const chev = document.getElementById('accordion-chevron');
+          if (!body) return;
+          const hidden = body.classList.toggle('hidden');
+          if (chev) chev.style.transform = hidden ? 'rotate(0deg)' : 'rotate(180deg)';
+        });
+
+        document.getElementById('search-input')?.addEventListener('input', renderMap);
+        document.getElementById('status-filter')?.addEventListener('change', renderMap);
+        document.getElementById('btn-zoom-out')?.addEventListener('click', () => setZoom(zoomLevel - 0.1));
+        document.getElementById('btn-zoom-in')?.addEventListener('click', () => setZoom(zoomLevel + 0.1));
+        document.getElementById('btn-reset-filters')?.addEventListener('click', () => {
+          document.getElementById('search-input').value = '';
+          document.getElementById('status-filter').value = 'all';
+          setZoom(1);
+          renderMap();
+        });
+
+        document.getElementById('staff-login-form')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const pass = String(document.getElementById('staff-password')?.value || '').trim();
+          if (!STAFF_PASSWORDS.includes(pass)) {
+            showToast('รหัสผ่านไม่ถูกต้อง');
+            return;
+          }
+          document.getElementById('staff-login-card').classList.add('hidden');
+          document.getElementById('staff-panel').classList.remove('hidden');
+          document.getElementById('staff-carousel-manager').classList.remove('hidden');
+          renderStaffList();
+          selectStaffTable(selectedStaffCode);
+          renderStaffSlideList();
+          selectStaffSlide(selectedSlideIndex);
+          showToast('เข้าสู่ระบบสตาฟสำเร็จ');
+        });
+
+        document.getElementById('btn-clear-corrupt-cache')?.addEventListener('click', clearCorruptCache);
+
+        document.getElementById('btn-staff-logout')?.addEventListener('click', () => {
+          document.getElementById('staff-password').value = '';
+          document.getElementById('staff-panel').classList.add('hidden');
+          document.getElementById('staff-carousel-manager').classList.add('hidden');
+          document.getElementById('staff-login-card').classList.remove('hidden');
+        });
+
+        document.getElementById('staff-edit-form')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const t = tablesData[selectedStaffCode];
+          if (!t) return;
+          const meta = META_BY_CODE[t.code];
+          t.status = document.getElementById('st-status').value;
+          t.price = Number(document.getElementById('st-price').value) || meta.defaultPrice;
+          t.customName = String(document.getElementById('st-custom-name').value || '').trim() || t.code;
+          t.buyer = String(document.getElementById('st-buyer').value || '').trim();
+          t.fillColor = document.getElementById('st-fill').value;
+          t.borderColor = document.getElementById('st-border').value;
+          saveTables();
+          renderStaffList();
+          renderMap();
+          showToast(`บันทึกโต๊ะ ${t.code} เรียบร้อยแล้ว`);
+        });
+
+        document.getElementById('btn-reset-one')?.addEventListener('click', () => {
+          const meta = META_BY_CODE[selectedStaffCode];
+          if (!meta) return;
+          const defaults = createDefaultTables();
+          tablesData[selectedStaffCode] = defaults[selectedStaffCode];
+          saveTables();
+          selectStaffTable(selectedStaffCode);
+          renderMap();
+          showToast(`รีเซ็ตโต๊ะ ${selectedStaffCode} แล้ว`);
+        });
+
+        document.getElementById('btn-reset-all')?.addEventListener('click', () => {
+          tablesData = createDefaultTables();
+          saveTables();
+          renderStaffList();
+          selectStaffTable(selectedStaffCode);
+          renderMap();
+          showToast('รีเซ็ตสถานะโต๊ะทั้งหมด 35 โต๊ะแล้ว');
+        });
+
+        document.getElementById('btn-export-json')?.addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(tablesData, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'meeting42-tables-35.json';
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('ส่งออกไฟล์ JSON แล้ว');
+        });
+
+        document.getElementById('input-import-json')?.addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result || '{}'));
+              const defaults = createDefaultTables();
+              const merged = {};
+              SEAT_LAYOUT_META.forEach((meta) => {
+                merged[meta.code] = {
+                  ...defaults[meta.code],
+                  ...(parsed[meta.code] && typeof parsed[meta.code] === 'object' ? parsed[meta.code] : {}),
+                  code: meta.code,
+                };
+              });
+              tablesData = merged;
+              saveTables();
+              renderStaffList();
+              selectStaffTable(selectedStaffCode);
+              renderMap();
+              showToast('นำเข้าข้อมูล JSON สำเร็จ');
+            } catch (_err) {
+              showToast('ไฟล์ JSON ไม่ถูกต้อง');
+            }
+          };
+          reader.readAsText(file);
+        });
+      }
+
+      try {
+        bindEvents();
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+        renderCarousel();
+        startCarouselTimer();
+        renderMap();
+        selectStaffTable(selectedStaffCode);
+      } catch (_err) {
+        clearCorruptCache();
+      }
+    })();
+  </script>
+</body>
+</html>
