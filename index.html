@@ -103,8 +103,8 @@
 <body class="min-h-screen flex flex-col bg-surface text-slate-900">
   <!-- Top Navigation Bar -->
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-navy/15 shadow-sm">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <button type="button" data-page="home" class="nav-trigger text-left group shrink-0">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <button type="button" data-page="home" class="nav-trigger text-left group">
         <div class="text-lg sm:text-xl font-extrabold tracking-tight text-navy leading-none">
           MEETING 42
         </div>
@@ -114,13 +114,11 @@
       </button>
 
       <div class="flex items-center gap-3 sm:gap-6 h-full">
-        <!-- Visible Live Sync Status Badge -->
-        <div id="sync-status-badge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border border-navy/15 bg-surface text-slate-600" title="สถานะการซิงก์ข้อมูลแบบเรียลไทม์">
-          <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
-          <span id="sync-status-text">โหมดเครื่องนี้</span>
-        </div>
+        <span id="sync-status-badge" data-live="0" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-300">
+          โหมดเครื่องนี้
+        </span>
 
-        <nav class="flex items-center gap-4 sm:gap-7 h-full">
+        <nav class="flex items-center gap-5 sm:gap-7 h-full">
           <button type="button" id="tab-home" data-page="home" class="nav-tab nav-trigger active h-full inline-flex items-center border-b-2 border-transparent text-sm font-medium text-slate-600 hover:text-navy transition">
             หน้าหลัก
           </button>
@@ -465,9 +463,10 @@
         <div class="rounded-3xl bg-white border border-navy/10 p-5 sm:p-6 shadow-sm flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-xl font-extrabold text-navy">จัดการสถานะ สี และชื่อโต๊ะ (T01–T35)</h2>
-            <p class="text-xs text-slate-500">บันทึกอัตโนมัติลง localStorage และซิงก์ขึ้น Firebase Realtime Database เมื่อตั้งค่าแล้ว</p>
+            <p class="text-xs text-slate-500">บันทึกอัตโนมัติลงเบราว์เซอร์ (localStorage) และซิงก์ Firebase Realtime Database</p>
           </div>
           <div class="flex flex-wrap gap-2">
+            <button type="button" id="btn-force-cloud-sync" class="px-3.5 py-2 rounded-xl bg-navy text-goldSoft text-xs font-semibold">ซิงก์ขึ้น Cloud ทันที</button>
             <button type="button" id="btn-export-json" class="px-3.5 py-2 rounded-xl border border-navy/25 text-navy hover:bg-navy/5 text-xs font-semibold">ส่งออก JSON</button>
             <label class="px-3.5 py-2 rounded-xl border border-navy/25 text-navy hover:bg-navy/5 text-xs font-semibold cursor-pointer">
               นำเข้า JSON
@@ -555,7 +554,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 class="text-lg font-extrabold text-navy">จัดการโพสต์ / สไลด์หน้าหลัก (Carousel)</h3>
-            <p class="text-xs text-slate-500">เพิ่ม แก้ไข เรียงลำดับ หรือลบโพสต์ที่เลื่อนอัตโนมัติในกรอบกรมตรงกลาง</p>
+            <p class="text-xs text-slate-500">เพิ่ม แก้ไข เรียงลำดับ หรือลบโพสต์ที่เลื่อนอัตโนมัติในกรอบกรมตรงกลาง (บันทึกใน localStorage และซิงก์ Cloud)</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button type="button" id="btn-add-slide" class="px-3.5 py-2 rounded-xl bg-navy text-goldSoft text-xs font-bold border border-gold/40">+ เพิ่มโพสต์ใหม่</button>
@@ -621,62 +620,6 @@
               </button>
             </div>
           </form>
-        </div>
-      </div>
-
-      <!-- Staff Firebase Realtime Database Config & Embed Export -->
-      <div id="staff-firebase-manager" class="hidden rounded-3xl bg-white border border-navy/10 p-5 sm:p-6 shadow-sm space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h3 class="text-lg font-extrabold text-navy">ตั้งค่าฐานข้อมูลสด (Firebase Realtime Database) &amp; ฝัง Config</h3>
-            <p class="text-xs text-slate-500">ให้ทุกเครื่องเห็นการเปลี่ยนแปลงแบบเรียลไทม์ • รองรับฝังโค้ดหรือดาวน์โหลดไฟล์ HTML ที่ฝัง Config แล้ว</p>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" id="btn-fb-test-sync" class="px-3.5 py-2 rounded-xl border border-navy/25 text-navy hover:bg-navy/5 text-xs font-semibold">ซิงก์ทันที</button>
-            <button type="button" id="btn-fb-clear" class="px-3.5 py-2 rounded-xl border border-red-300 text-red-700 hover:bg-red-50 text-xs font-semibold">ล้าง Config</button>
-          </div>
-        </div>
-
-        <form id="staff-firebase-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">databaseURL (จำเป็น)</label>
-            <input id="fb-database-url" type="url" placeholder="https://xxx-default-rtdb.asia-southeast1.firebasedatabase.app" class="w-full px-3 py-2 rounded-xl border border-navy/20 text-xs bg-white" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">apiKey</label>
-            <input id="fb-api-key" type="text" placeholder="AIza..." class="w-full px-3 py-2 rounded-xl border border-navy/20 text-xs bg-white" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">projectId</label>
-            <input id="fb-project-id" type="text" placeholder="meeting42-ce" class="w-full px-3 py-2 rounded-xl border border-navy/20 text-xs bg-white" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">authDomain</label>
-            <input id="fb-auth-domain" type="text" placeholder="meeting42-ce.firebaseapp.com" class="w-full px-3 py-2 rounded-xl border border-navy/20 text-xs bg-white" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Database Path</label>
-            <input id="fb-path" type="text" placeholder="events/meeting42" class="w-full px-3 py-2 rounded-xl border border-navy/20 text-xs bg-white" />
-          </div>
-          <div class="flex items-end">
-            <button type="submit" class="w-full px-4 py-2 rounded-xl bg-navy hover:bg-navyMid text-goldSoft font-bold text-xs border border-gold/40">
-              บันทึกและเชื่อมต่อ Firebase
-            </button>
-          </div>
-        </form>
-
-        <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-          <div class="text-xs text-slate-500">
-            คัดลอกโค้ด <code class="bg-surface px-1.5 py-0.5 rounded text-navy">DEFAULT_FIREBASE_CONFIG</code> หรือดาวน์โหลดไฟล์ที่ฝัง Config แล้วไปอัปโหลดขึ้นโฮสต์
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" id="btn-copy-embed-code" class="px-3.5 py-2 rounded-xl border border-navy/25 text-navy hover:bg-navy/5 text-xs font-semibold">
-              คัดลอกโค้ดฝัง Config (Embed)
-            </button>
-            <button type="button" id="btn-download-embedded-html" class="px-3.5 py-2 rounded-xl bg-goldBright hover:bg-goldSoft text-navyDark font-bold text-xs shadow">
-              ดาวน์โหลดไฟล์ที่ฝัง Config แล้ว
-            </button>
-          </div>
         </div>
       </div>
     </section>
@@ -774,25 +717,26 @@
   </div>
 
   <script>
-    // Top-level embeddable Firebase Realtime Database config
-    const DEFAULT_FIREBASE_CONFIG = {
-      apiKey: '',
-      authDomain: '',
-      databaseURL: '',
-      projectId: '',
-      path: 'events/meeting42',
-    };
-
     (function () {
       'use strict';
 
-      const STORAGE_KEY = 'meeting42_ce_tables_v6_clean';
-      const SLIDES_STORAGE_KEY = 'meeting42_ce_slides_v3_clean';
-      const FB_STORAGE_KEY = 'meeting42_ce_fb_config_v1';
+      const DEFAULT_FIREBASE_CONFIG = {
+        apiKey: "AIzaSyB-UKaGWgsf4AiibaEWjuo_-PFKn3pHvek",
+        authDomain: "meeting-civil-engineerin-14bdf.firebaseapp.com",
+        databaseURL: "https://meeting-civil-engineerin-14bdf-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "meeting-civil-engineerin-14bdf",
+        storageBucket: "meeting-civil-engineerin-14bdf.firebasestorage.app",
+        messagingSenderId: "429789601571",
+        appId: "1:429789601571:web:794a9b3072aa7ad21ab696",
+        measurementId: "G-BS5C83M3LE"
+      };
+      const DB_PATH = "events/meeting42";
+
+      const STORAGE_KEY = 'meeting42_ce_tables_v5_clean';
+      const SLIDES_STORAGE_KEY = 'meeting42_ce_slides_v2_clean';
       const STAFF_PASSWORDS = ['1234', 'staff2570'];
       const COUNTDOWN_TARGET = new Date('2027-01-31T00:00:00+07:00').getTime();
 
-      // Exact 35-table stepped layout (T01-T35) with T33, T34, T35 right-aligned
       const UPPER_ROWS = [
         [null, null, 'T01', 'T02', 'T03'],
         [null, 'T04', 'T05', 'T06', 'T07'],
@@ -918,52 +862,36 @@
         return match ? match[1] : '';
       }
 
-      function safeCopyText(text) {
-        try {
-          const ta = document.createElement('textarea');
-          ta.value = text;
-          ta.style.position = 'fixed';
-          ta.style.opacity = '0';
-          document.body.appendChild(ta);
-          ta.focus();
-          ta.select();
-          const ok = document.execCommand('copy');
-          document.body.removeChild(ta);
-          return ok;
-        } catch (_err) {
-          return false;
+      function setSyncBadge(text, isLive) {
+        const badge = document.getElementById('sync-status-badge');
+        if (!badge) return;
+        badge.textContent = text;
+        badge.dataset.live = isLive ? '1' : '0';
+        if (isLive) {
+          badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-300';
+        } else {
+          badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-300';
         }
       }
 
-      // ---------------- State & Local Storage ----------------
-      function loadTables() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return createDefaultTables();
-          const parsed = JSON.parse(raw);
-          if (!parsed || typeof parsed !== 'object') return createDefaultTables();
-          const defaults = createDefaultTables();
-          const merged = {};
-          SEAT_LAYOUT_META.forEach((meta) => {
-            const item = parsed[meta.code];
-            merged[meta.code] = {
-              ...defaults[meta.code],
-              ...(item && typeof item === 'object' ? item : {}),
-              code: meta.code,
-            };
-          });
-          return merged;
-        } catch (_err) {
-          return createDefaultTables();
-        }
+      function getDbBaseUrl() {
+        return String(DEFAULT_FIREBASE_CONFIG.databaseURL || '').trim().replace(/\/+$/, '');
       }
 
-      function saveTablesLocal() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(tablesData));
-        } catch (_err) {
-          // ignore storage quota errors
-        }
+      let lastRemoteUpdatedAt = 0;
+
+      function normalizeTables(parsed) {
+        const defaults = createDefaultTables();
+        const merged = {};
+        SEAT_LAYOUT_META.forEach((meta) => {
+          const item = parsed && typeof parsed === 'object' ? parsed[meta.code] : null;
+          merged[meta.code] = {
+            ...defaults[meta.code],
+            ...(item && typeof item === 'object' ? item : {}),
+            code: meta.code,
+          };
+        });
+        return merged;
       }
 
       function loadSlides() {
@@ -978,225 +906,20 @@
         }
       }
 
-      function saveSlidesLocal() {
+      function saveSlides() {
         try {
           localStorage.setItem(SLIDES_STORAGE_KEY, JSON.stringify(slidesData));
         } catch (_err) {
-          // ignore storage quota errors
+          showToast('ไม่สามารถบันทึกสไลด์ลง localStorage ได้');
         }
       }
 
-      function parseUrlFirebaseConfig() {
-        try {
-          const params = new URLSearchParams(window.location.search);
-          const q = params.get('fbConfig');
-          if (q) {
-            const decoded = JSON.parse(decodeURIComponent(q));
-            if (decoded && typeof decoded === 'object') return decoded;
-          }
-          const hash = String(window.location.hash || '');
-          const match = hash.match(/fbConfig=([^&]+)/);
-          if (match) {
-            const decoded = JSON.parse(decodeURIComponent(match[1]));
-            if (decoded && typeof decoded === 'object') return decoded;
-          }
-        } catch (_err) {
-          // ignore malformed URL config
-        }
-        return null;
-      }
-
-      function loadFirebaseConfig() {
-        const base = {
-          apiKey: DEFAULT_FIREBASE_CONFIG.apiKey || '',
-          authDomain: DEFAULT_FIREBASE_CONFIG.authDomain || '',
-          databaseURL: DEFAULT_FIREBASE_CONFIG.databaseURL || '',
-          projectId: DEFAULT_FIREBASE_CONFIG.projectId || '',
-          path: DEFAULT_FIREBASE_CONFIG.path || 'events/meeting42',
-        };
-        try {
-          const raw = localStorage.getItem(FB_STORAGE_KEY);
-          if (raw) {
-            const stored = JSON.parse(raw);
-            if (stored && typeof stored === 'object') {
-              Object.assign(base, stored);
-            }
-          }
-        } catch (_err) {
-          // ignore
-        }
-        const urlCfg = parseUrlFirebaseConfig();
-        if (urlCfg) {
-          Object.assign(base, urlCfg);
-        }
-        base.databaseURL = String(base.databaseURL || '').trim().replace(/\/+$/, '');
-        base.path = String(base.path || 'events/meeting42').trim().replace(/^\/+|\/+$/g, '') || 'events/meeting42';
-        return base;
-      }
-
-      function saveFirebaseConfig(cfg) {
-        try {
-          localStorage.setItem(FB_STORAGE_KEY, JSON.stringify(cfg));
-        } catch (_err) {
-          // ignore
-        }
-      }
-
-      let tablesData = loadTables();
       let slidesData = loadSlides();
-      let fbConfig = loadFirebaseConfig();
-      let selectedStaffCode = 'T01';
-      let selectedSlideIndex = 0;
       let currentSlideIndex = 0;
+      let selectedSlideIndex = 0;
       let carouselPaused = false;
       let carouselTimer = null;
-      let zoomLevel = 1;
-      let toastTimer = null;
-      let lastRemoteSignature = '';
-      let fbPollTimer = null;
 
-      // ---------------- Toast & Sync Badge ----------------
-      function showToast(message) {
-        const toast = document.getElementById('toast');
-        if (!toast) return;
-        toast.textContent = message;
-        toast.classList.remove('hidden');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
-      }
-
-      function setSyncStatus(mode, label) {
-        const dot = document.getElementById('sync-status-dot');
-        const text = document.getElementById('sync-status-text');
-        if (text) text.textContent = label;
-        if (!dot) return;
-        dot.className = 'w-2 h-2 rounded-full ' + (
-          mode === 'live'
-            ? 'bg-emerald-500'
-            : mode === 'syncing'
-            ? 'bg-amber-400 animate-pulse'
-            : mode === 'error'
-            ? 'bg-red-500'
-            : 'bg-slate-400'
-        );
-      }
-
-      // ---------------- Non-Blocking Firebase Realtime Sync ----------------
-      function getDatabaseEndpoint() {
-        if (!fbConfig.databaseURL || !/^https?:\/\//i.test(fbConfig.databaseURL)) return '';
-        const authQuery = fbConfig.apiKey ? `?auth=${encodeURIComponent(fbConfig.apiKey)}` : '';
-        return `${fbConfig.databaseURL}/${fbConfig.path}.json${authQuery}`;
-      }
-
-      async function pullFromFirebase(isManual) {
-        const endpoint = getDatabaseEndpoint();
-        if (!endpoint) {
-          setSyncStatus('local', 'โหมดเครื่องนี้');
-          return;
-        }
-        setSyncStatus('syncing', 'กำลังซิงก์...');
-        try {
-          const controller = new AbortController();
-          const timeoutId = setTimeout(() => controller.abort(), 5000);
-          const res = await fetch(endpoint, { signal: controller.signal, cache: 'no-store' });
-          clearTimeout(timeoutId);
-
-          if (!res.ok) {
-            setSyncStatus('error', `ซิงก์ขัดข้อง (${res.status})`);
-            if (isManual) showToast(`เชื่อมต่อ Firebase ไม่สำเร็จ (${res.status})`);
-            return;
-          }
-
-          const data = await res.json();
-          if (!data || typeof data !== 'object') {
-            setSyncStatus('live', 'ซิงก์สดแล้ว');
-            return;
-          }
-
-          const sig = JSON.stringify({ tables: data.tables || null, slides: data.slides || null });
-          if (sig === lastRemoteSignature) {
-            setSyncStatus('live', 'ซิงก์สดแล้ว');
-            return;
-          }
-          lastRemoteSignature = sig;
-
-          if (data.tables && typeof data.tables === 'object') {
-            const defaults = createDefaultTables();
-            const merged = {};
-            SEAT_LAYOUT_META.forEach((meta) => {
-              const item = data.tables[meta.code];
-              merged[meta.code] = {
-                ...defaults[meta.code],
-                ...(item && typeof item === 'object' ? item : {}),
-                code: meta.code,
-              };
-            });
-            tablesData = merged;
-            saveTablesLocal();
-            renderMap();
-            renderStaffList();
-          }
-
-          if (Array.isArray(data.slides) && data.slides.length > 0) {
-            slidesData = data.slides;
-            saveSlidesLocal();
-            renderCarousel();
-            renderStaffSlideList();
-          }
-
-          setSyncStatus('live', 'ซิงก์สดแล้ว');
-          if (isManual) showToast('ดึงข้อมูลล่าสุดจาก Firebase แล้ว');
-        } catch (_err) {
-          setSyncStatus('error', 'ออฟไลน์ / รอเชื่อมต่อ');
-          if (isManual) showToast('ไม่สามารถเชื่อมต่อ Firebase ได้ (ใช้แคชในเครื่อง)');
-        }
-      }
-
-      async function pushToFirebase() {
-        const endpoint = getDatabaseEndpoint();
-        if (!endpoint) return;
-        setSyncStatus('syncing', 'กำลังส่งขึ้นคลาวด์...');
-        try {
-          const payload = {
-            tables: tablesData,
-            slides: slidesData,
-            updatedAt: Date.now(),
-          };
-          lastRemoteSignature = JSON.stringify({ tables: payload.tables, slides: payload.slides });
-
-          const controller = new AbortController();
-          const timeoutId = setTimeout(() => controller.abort(), 6000);
-          const res = await fetch(endpoint, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload),
-            signal: controller.signal,
-          });
-          clearTimeout(timeoutId);
-
-          if (!res.ok) {
-            setSyncStatus('error', `บันทึกคลาวด์ไม่ได้ (${res.status})`);
-            return;
-          }
-          setSyncStatus('live', 'ซิงก์สดแล้ว');
-        } catch (_err) {
-          setSyncStatus('error', 'ส่งคลาวด์ไม่สำเร็จ');
-        }
-      }
-
-      function startFirebasePolling() {
-        clearInterval(fbPollTimer);
-        if (!getDatabaseEndpoint()) {
-          setSyncStatus('local', 'โหมดเครื่องนี้');
-          return;
-        }
-        pullFromFirebase(false);
-        fbPollTimer = setInterval(() => {
-          pullFromFirebase(false);
-        }, 4000);
-      }
-
-      // ---------------- Carousel ----------------
       function renderCarousel() {
         const track = document.getElementById('carousel-track');
         const dots = document.getElementById('carousel-dots');
@@ -1286,7 +1009,7 @@
             } else {
               mediaHtml = `
                 <div class="relative w-full h-full">
-                  ${slide.imageUrl ? `<img src="${escapeHtml(slide.imageUrl)}" alt="${escapeHtml(slide.title)}" class="w-full h-full object-cover" onerror="this.style.display='none'" />` : ''}
+                  ${slide.imageUrl ? `<img src="${escapeHtml(slide.imageUrl)}" alt="${escapeHtml(slide.title)}" class="w-full h-full object-cover" />` : ''}
                   <div class="absolute inset-0 bg-gradient-to-t from-navyDark/85 via-navy/25 to-transparent flex flex-col justify-between p-5 sm:p-6">
                     <div class="flex items-start justify-between gap-2">
                       <span class="px-2.5 py-1 rounded-full bg-gold/25 border border-gold/50 text-[11px] font-semibold text-goldSoft">MEETING 42 • HIGHLIGHT</span>
@@ -1338,7 +1061,212 @@
         }, 4000);
       }
 
-      // ---------------- Seating Map ----------------
+      function renderStaffSlideList() {
+        const listEl = document.getElementById('staff-slide-list');
+        if (!listEl) return;
+        if (selectedSlideIndex >= slidesData.length) selectedSlideIndex = 0;
+
+        listEl.innerHTML = slidesData
+          .map((s, idx) => {
+            const active = idx === selectedSlideIndex;
+            return `
+              <div class="p-3 rounded-xl border flex items-center justify-between gap-2 ${
+                active ? 'bg-navy text-goldSoft border-gold' : 'bg-surface text-slate-800 border-navy/10'
+              }">
+                <button type="button" data-select-slide="${idx}" class="text-left flex-1 min-w-0">
+                  <div class="text-xs font-bold truncate">#${idx + 1} • [${escapeHtml(s.type)}] ${escapeHtml(s.title)}</div>
+                  <div class="text-[11px] opacity-75 truncate">${escapeHtml(s.subtitle || '-')}</div>
+                </button>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" data-move-slide="${idx},-1" class="px-2 py-1 rounded bg-white/15 text-xs" title="เลื่อนขึ้น">↑</button>
+                  <button type="button" data-move-slide="${idx},1" class="px-2 py-1 rounded bg-white/15 text-xs" title="เลื่อนลง">↓</button>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      function selectStaffSlide(idx) {
+        if (!slidesData[idx]) return;
+        selectedSlideIndex = idx;
+        const s = slidesData[idx];
+        document.getElementById('slide-form-index').textContent = `#${idx + 1}`;
+        document.getElementById('sl-type').value = s.type || 'image';
+        document.getElementById('sl-title').value = s.title || '';
+        document.getElementById('sl-subtitle').value = s.subtitle || '';
+        document.getElementById('sl-image').value = s.imageUrl || '';
+        document.getElementById('sl-youtube').value = s.youtubeUrl || '';
+        document.getElementById('sl-cta-label').value = s.ctaLabel || '';
+        document.getElementById('sl-cta-url').value = s.ctaUrl || '';
+        renderStaffSlideList();
+      }
+
+      function loadTables() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultTables();
+          return normalizeTables(JSON.parse(raw));
+        } catch (_err) {
+          return createDefaultTables();
+        }
+      }
+
+      function saveTables() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(tablesData));
+        } catch (_err) {
+          showToast('ไม่สามารถบันทึกข้อมูลลง localStorage ได้');
+        }
+      }
+
+      async function pushStateToFirebase(notifyUser) {
+        const baseUrl = getDbBaseUrl();
+        if (!baseUrl) return;
+        const updatedAt = Date.now();
+        const payload = {
+          updatedAt,
+          tables: tablesData,
+          slides: slidesData,
+        };
+        try {
+          const res = await fetch(`${baseUrl}/${DB_PATH}.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          if (!res.ok) throw new Error(`PUT ${res.status}`);
+          lastRemoteUpdatedAt = updatedAt;
+          setSyncBadge('ซิงก์สดแล้ว', true);
+          if (notifyUser) showToast('ส่งข้อมูลขึ้น Firebase สำเร็จแล้ว');
+        } catch (_err) {
+          setSyncBadge('โหมดเครื่องนี้', false);
+          if (notifyUser) showToast('ส่งข้อมูลขึ้น Cloud ไม่สำเร็จ (เก็บไว้ในเครื่องแล้ว)');
+        }
+      }
+
+      function applyRemotePayload(remote) {
+        if (!remote || typeof remote !== 'object') return;
+        let changed = false;
+        if (remote.tables && typeof remote.tables === 'object') {
+          tablesData = normalizeTables(remote.tables);
+          saveTables();
+          changed = true;
+        }
+        if (Array.isArray(remote.slides) && remote.slides.length > 0) {
+          slidesData = remote.slides;
+          saveSlides();
+          changed = true;
+        }
+        if (changed) {
+          renderCarousel();
+          renderMap();
+          renderStaffList();
+          selectStaffTable(selectedStaffCode);
+          renderStaffSlideList();
+        }
+      }
+
+      function startFirebaseRealtimeSync() {
+        const baseUrl = getDbBaseUrl();
+        if (!baseUrl) {
+          setSyncBadge('โหมดเครื่องนี้', false);
+          return;
+        }
+
+        const endpoint = `${baseUrl}/${DB_PATH}.json`;
+
+        setTimeout(async () => {
+          try {
+            const res = await fetch(endpoint, { cache: 'no-store' });
+            if (!res.ok) throw new Error(`GET ${res.status}`);
+            const remote = await res.json();
+            if (remote === null) {
+              await pushStateToFirebase(false);
+            } else {
+              lastRemoteUpdatedAt = Number(remote.updatedAt) || 0;
+              applyRemotePayload(remote);
+              setSyncBadge('ซิงก์สดแล้ว', true);
+            }
+          } catch (_err) {
+            setSyncBadge('โหมดเครื่องนี้', false);
+          }
+
+          setInterval(async () => {
+            try {
+              const res = await fetch(endpoint, { cache: 'no-store' });
+              if (!res.ok) throw new Error(`POLL ${res.status}`);
+              const remote = await res.json();
+              setSyncBadge('ซิงก์สดแล้ว', true);
+              if (remote && typeof remote === 'object') {
+                const ts = Number(remote.updatedAt) || 0;
+                if (ts > lastRemoteUpdatedAt) {
+                  lastRemoteUpdatedAt = ts;
+                  applyRemotePayload(remote);
+                }
+              }
+            } catch (_err) {
+              setSyncBadge('โหมดเครื่องนี้', false);
+            }
+          }, 3000);
+        }, 0);
+      }
+
+      function clearCorruptCache() {
+        try {
+          Object.keys(localStorage).forEach((k) => {
+            if (k.startsWith('meeting42_')) localStorage.removeItem(k);
+          });
+        } catch (_err) {
+          // ignore storage access issues
+        }
+        tablesData = createDefaultTables();
+        slidesData = DEFAULT_SLIDES.map((s) => ({ ...s }));
+        selectedStaffCode = 'T01';
+        selectedSlideIndex = 0;
+        currentSlideIndex = 0;
+        renderCarousel();
+        renderMap();
+        renderStaffList();
+        selectStaffTable('T01');
+        renderStaffSlideList();
+        selectStaffSlide(0);
+        pushStateToFirebase(false);
+        showToast('ล้างแคชที่เสียและคืนค่าเริ่มต้น 35 โต๊ะแล้ว');
+      }
+
+      let tablesData = loadTables();
+      let selectedStaffCode = 'T01';
+      let zoomLevel = 1;
+      let toastTimer = null;
+
+      function showToast(message) {
+        const toast = document.getElementById('toast');
+        if (!toast) return;
+        toast.textContent = message;
+        toast.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+      }
+
+      function switchPage(page) {
+        ['home', 'map', 'staff'].forEach((p) => {
+          document.getElementById(`page-${p}`)?.classList.toggle('hidden', p !== page);
+          document.getElementById(`tab-${p}`)?.classList.toggle('active', p === page);
+        });
+        if (page === 'map') renderMap();
+        if (page === 'staff') renderStaffList();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function setZoom(nextZoom) {
+        zoomLevel = Math.min(1.25, Math.max(0.8, Number(nextZoom.toFixed(2))));
+        const wrap = document.getElementById('theater-zoom-wrap');
+        const label = document.getElementById('zoom-label');
+        if (wrap) wrap.style.transform = `scale(${zoomLevel})`;
+        if (label) label.textContent = zoomLevel === 1 ? 'ภาพรวม' : `${Math.round(zoomLevel * 100)}%`;
+      }
+
       function computeTableStyle(t) {
         let bg = t.fillColor || '#FFFFFF';
         let borderStyle = `2px solid ${t.borderColor || '#C89B3C'}`;
@@ -1431,28 +1359,6 @@
         document.getElementById('sum-ce-std').textContent = summarize('CE_STD');
       }
 
-      // ---------------- Modals & Navigation ----------------
-      function switchPage(page) {
-        ['home', 'map', 'staff'].forEach((p) => {
-          document.getElementById(`page-${p}`)?.classList.toggle('hidden', p !== page);
-          document.getElementById(`tab-${p}`)?.classList.toggle('active', p === page);
-        });
-        if (page === 'map') renderMap();
-        if (page === 'staff') {
-          renderStaffList();
-          populateFirebaseForm();
-        }
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-
-      function setZoom(nextZoom) {
-        zoomLevel = Math.min(1.25, Math.max(0.8, Number(nextZoom.toFixed(2))));
-        const wrap = document.getElementById('theater-zoom-wrap');
-        const label = document.getElementById('zoom-label');
-        if (wrap) wrap.style.transform = `scale(${zoomLevel})`;
-        if (label) label.textContent = zoomLevel === 1 ? 'ภาพรวม' : `${Math.round(zoomLevel * 100)}%`;
-      }
-
       function openBookingModal(code) {
         const modal = document.getElementById('booking-modal');
         if (!modal) return;
@@ -1479,7 +1385,6 @@
         document.getElementById('booking-modal')?.classList.add('hidden');
       }
 
-      // ---------------- Staff Mode ----------------
       function renderStaffList() {
         const container = document.getElementById('staff-table-list');
         if (!container) return;
@@ -1517,118 +1422,6 @@
         renderStaffList();
       }
 
-      function renderStaffSlideList() {
-        const listEl = document.getElementById('staff-slide-list');
-        if (!listEl) return;
-        if (selectedSlideIndex >= slidesData.length) selectedSlideIndex = 0;
-
-        listEl.innerHTML = slidesData
-          .map((s, idx) => {
-            const active = idx === selectedSlideIndex;
-            return `
-              <div class="p-3 rounded-xl border flex items-center justify-between gap-2 ${
-                active ? 'bg-navy text-goldSoft border-gold' : 'bg-surface text-slate-800 border-navy/10'
-              }">
-                <button type="button" data-select-slide="${idx}" class="text-left flex-1 min-w-0">
-                  <div class="text-xs font-bold truncate">#${idx + 1} • [${escapeHtml(s.type)}] ${escapeHtml(s.title)}</div>
-                  <div class="text-[11px] opacity-75 truncate">${escapeHtml(s.subtitle || '-')}</div>
-                </button>
-                <div class="flex items-center gap-1 shrink-0">
-                  <button type="button" data-move-slide="${idx},-1" class="px-2 py-1 rounded bg-white/15 text-xs" title="เลื่อนขึ้น">↑</button>
-                  <button type="button" data-move-slide="${idx},1" class="px-2 py-1 rounded bg-white/15 text-xs" title="เลื่อนลง">↓</button>
-                </div>
-              </div>
-            `;
-          })
-          .join('');
-      }
-
-      function selectStaffSlide(idx) {
-        if (!slidesData[idx]) return;
-        selectedSlideIndex = idx;
-        const s = slidesData[idx];
-        document.getElementById('slide-form-index').textContent = `#${idx + 1}`;
-        document.getElementById('sl-type').value = s.type || 'image';
-        document.getElementById('sl-title').value = s.title || '';
-        document.getElementById('sl-subtitle').value = s.subtitle || '';
-        document.getElementById('sl-image').value = s.imageUrl || '';
-        document.getElementById('sl-youtube').value = s.youtubeUrl || '';
-        document.getElementById('sl-cta-label').value = s.ctaLabel || '';
-        document.getElementById('sl-cta-url').value = s.ctaUrl || '';
-        renderStaffSlideList();
-      }
-
-      function populateFirebaseForm() {
-        document.getElementById('fb-database-url').value = fbConfig.databaseURL || '';
-        document.getElementById('fb-api-key').value = fbConfig.apiKey || '';
-        document.getElementById('fb-project-id').value = fbConfig.projectId || '';
-        document.getElementById('fb-auth-domain').value = fbConfig.authDomain || '';
-        document.getElementById('fb-path').value = fbConfig.path || 'events/meeting42';
-      }
-
-      function buildEmbedConfigSnippet() {
-        return `const DEFAULT_FIREBASE_CONFIG = ${JSON.stringify(
-          {
-            apiKey: fbConfig.apiKey || '',
-            authDomain: fbConfig.authDomain || '',
-            databaseURL: fbConfig.databaseURL || '',
-            projectId: fbConfig.projectId || '',
-            path: fbConfig.path || 'events/meeting42',
-          },
-          null,
-          2
-        )};`;
-      }
-
-      function downloadEmbeddedHtml() {
-        const currentHtml = document.documentElement.outerHTML;
-        const snippet = buildEmbedConfigSnippet();
-        const updated = currentHtml.replace(
-          /const DEFAULT_FIREBASE_CONFIG = \{[\s\S]*?\};/,
-          snippet
-        );
-        const blob = new Blob(['<!DOCTYPE html>\n' + updated], { type: 'text/html;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'meeting42-seating.html';
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast('ดาวน์โหลดไฟล์ที่ฝัง Config แล้ว');
-      }
-
-      function clearCorruptCache() {
-        try {
-          Object.keys(localStorage).forEach((k) => {
-            if (k.startsWith('meeting42_')) localStorage.removeItem(k);
-          });
-        } catch (_err) {
-          // ignore
-        }
-        tablesData = createDefaultTables();
-        slidesData = DEFAULT_SLIDES.map((s) => ({ ...s }));
-        fbConfig = {
-          apiKey: DEFAULT_FIREBASE_CONFIG.apiKey || '',
-          authDomain: DEFAULT_FIREBASE_CONFIG.authDomain || '',
-          databaseURL: DEFAULT_FIREBASE_CONFIG.databaseURL || '',
-          projectId: DEFAULT_FIREBASE_CONFIG.projectId || '',
-          path: DEFAULT_FIREBASE_CONFIG.path || 'events/meeting42',
-        };
-        selectedStaffCode = 'T01';
-        selectedSlideIndex = 0;
-        currentSlideIndex = 0;
-        renderCarousel();
-        renderMap();
-        renderStaffList();
-        selectStaffTable('T01');
-        renderStaffSlideList();
-        selectStaffSlide(0);
-        populateFirebaseForm();
-        startFirebasePolling();
-        showToast('ล้างแคชที่เสียและคืนค่าเริ่มต้น 35 โต๊ะแล้ว');
-      }
-
-      // ---------------- Countdown ----------------
       function updateCountdown() {
         const el = document.getElementById('countdown-display');
         if (!el) return;
@@ -1645,7 +1438,6 @@
         el.textContent = `${days} วัน ${pad(hours)} : ${pad(mins)} : ${pad(secs)}`;
       }
 
-      // ---------------- Event Delegation ----------------
       function bindEvents() {
         document.addEventListener('click', (event) => {
           const navBtn = event.target.closest('.nav-trigger');
@@ -1692,10 +1484,10 @@
               slidesData[idx] = slidesData[targetIdx];
               slidesData[targetIdx] = temp;
               selectedSlideIndex = targetIdx;
-              saveSlidesLocal();
+              saveSlides();
               renderCarousel();
               renderStaffSlideList();
-              pushToFirebase();
+              pushStateToFirebase(false);
             }
             return;
           }
@@ -1766,11 +1558,11 @@
           });
           selectedSlideIndex = slidesData.length - 1;
           currentSlideIndex = selectedSlideIndex;
-          saveSlidesLocal();
+          saveSlides();
           renderCarousel();
           renderStaffSlideList();
           selectStaffSlide(selectedSlideIndex);
-          pushToFirebase();
+          pushStateToFirebase(false);
           showToast('เพิ่มโพสต์ใหม่แล้ว');
         });
 
@@ -1778,11 +1570,11 @@
           slidesData = DEFAULT_SLIDES.map((s) => ({ ...s }));
           selectedSlideIndex = 0;
           currentSlideIndex = 0;
-          saveSlidesLocal();
+          saveSlides();
           renderCarousel();
           renderStaffSlideList();
           selectStaffSlide(0);
-          pushToFirebase();
+          pushStateToFirebase(false);
           showToast('รีเซ็ตสไลด์เริ่มต้น 4 หน้าแล้ว');
         });
 
@@ -1794,11 +1586,11 @@
           slidesData.splice(selectedSlideIndex, 1);
           selectedSlideIndex = Math.max(0, selectedSlideIndex - 1);
           currentSlideIndex = selectedSlideIndex;
-          saveSlidesLocal();
+          saveSlides();
           renderCarousel();
           renderStaffSlideList();
           selectStaffSlide(selectedSlideIndex);
-          pushToFirebase();
+          pushStateToFirebase(false);
           showToast('ลบโพสต์เรียบร้อยแล้ว');
         });
 
@@ -1813,10 +1605,10 @@
           s.youtubeUrl = String(document.getElementById('sl-youtube').value || '').trim();
           s.ctaLabel = String(document.getElementById('sl-cta-label').value || '').trim();
           s.ctaUrl = String(document.getElementById('sl-cta-url').value || '').trim();
-          saveSlidesLocal();
+          saveSlides();
           renderCarousel();
           renderStaffSlideList();
-          pushToFirebase();
+          pushStateToFirebase(false);
           showToast(`บันทึกโพสต์ #${selectedSlideIndex + 1} แล้ว`);
         });
 
@@ -1826,8 +1618,17 @@
         document.getElementById('btn-close-modal')?.addEventListener('click', closeBookingModal);
 
         document.getElementById('btn-share-link')?.addEventListener('click', () => {
-          const ok = safeCopyText(window.location.href);
-          showToast(ok ? 'คัดลอกลิงก์แล้ว' : 'ไม่สามารถคัดลอกลิงก์ได้');
+          try {
+            const temp = document.createElement('input');
+            temp.value = window.location.href;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast('คัดลอกลิงก์แล้ว');
+          } catch (_err) {
+            showToast('ไม่สามารถคัดลอกลิงก์ได้');
+          }
         });
 
         document.getElementById('accordion-toggle')?.addEventListener('click', () => {
@@ -1859,22 +1660,20 @@
           document.getElementById('staff-login-card').classList.add('hidden');
           document.getElementById('staff-panel').classList.remove('hidden');
           document.getElementById('staff-carousel-manager').classList.remove('hidden');
-          document.getElementById('staff-firebase-manager').classList.remove('hidden');
           renderStaffList();
           selectStaffTable(selectedStaffCode);
           renderStaffSlideList();
           selectStaffSlide(selectedSlideIndex);
-          populateFirebaseForm();
           showToast('เข้าสู่ระบบสตาฟสำเร็จ');
         });
 
         document.getElementById('btn-clear-corrupt-cache')?.addEventListener('click', clearCorruptCache);
+        document.getElementById('btn-force-cloud-sync')?.addEventListener('click', () => pushStateToFirebase(true));
 
         document.getElementById('btn-staff-logout')?.addEventListener('click', () => {
           document.getElementById('staff-password').value = '';
           document.getElementById('staff-panel').classList.add('hidden');
           document.getElementById('staff-carousel-manager').classList.add('hidden');
-          document.getElementById('staff-firebase-manager').classList.add('hidden');
           document.getElementById('staff-login-card').classList.remove('hidden');
         });
 
@@ -1889,31 +1688,32 @@
           t.buyer = String(document.getElementById('st-buyer').value || '').trim();
           t.fillColor = document.getElementById('st-fill').value;
           t.borderColor = document.getElementById('st-border').value;
-          saveTablesLocal();
+          saveTables();
           renderStaffList();
           renderMap();
-          pushToFirebase();
+          pushStateToFirebase(false);
           showToast(`บันทึกโต๊ะ ${t.code} เรียบร้อยแล้ว`);
         });
 
         document.getElementById('btn-reset-one')?.addEventListener('click', () => {
           const meta = META_BY_CODE[selectedStaffCode];
           if (!meta) return;
-          tablesData[selectedStaffCode] = createDefaultTables()[selectedStaffCode];
-          saveTablesLocal();
+          const defaults = createDefaultTables();
+          tablesData[selectedStaffCode] = defaults[selectedStaffCode];
+          saveTables();
           selectStaffTable(selectedStaffCode);
           renderMap();
-          pushToFirebase();
+          pushStateToFirebase(false);
           showToast(`รีเซ็ตโต๊ะ ${selectedStaffCode} แล้ว`);
         });
 
         document.getElementById('btn-reset-all')?.addEventListener('click', () => {
           tablesData = createDefaultTables();
-          saveTablesLocal();
+          saveTables();
           renderStaffList();
           selectStaffTable(selectedStaffCode);
           renderMap();
-          pushToFirebase();
+          pushStateToFirebase(false);
           showToast('รีเซ็ตสถานะโต๊ะทั้งหมด 35 โต๊ะแล้ว');
         });
 
@@ -1935,21 +1735,12 @@
           reader.onload = () => {
             try {
               const parsed = JSON.parse(String(reader.result || '{}'));
-              const defaults = createDefaultTables();
-              const merged = {};
-              SEAT_LAYOUT_META.forEach((meta) => {
-                merged[meta.code] = {
-                  ...defaults[meta.code],
-                  ...(parsed[meta.code] && typeof parsed[meta.code] === 'object' ? parsed[meta.code] : {}),
-                  code: meta.code,
-                };
-              });
-              tablesData = merged;
-              saveTablesLocal();
+              tablesData = normalizeTables(parsed);
+              saveTables();
               renderStaffList();
               selectStaffTable(selectedStaffCode);
               renderMap();
-              pushToFirebase();
+              pushStateToFirebase(false);
               showToast('นำเข้าข้อมูล JSON สำเร็จ');
             } catch (_err) {
               showToast('ไฟล์ JSON ไม่ถูกต้อง');
@@ -1957,70 +1748,19 @@
           };
           reader.readAsText(file);
         });
-
-        document.getElementById('staff-firebase-form')?.addEventListener('submit', (e) => {
-          e.preventDefault();
-          fbConfig = {
-            databaseURL: String(document.getElementById('fb-database-url').value || '').trim().replace(/\/+$/, ''),
-            apiKey: String(document.getElementById('fb-api-key').value || '').trim(),
-            projectId: String(document.getElementById('fb-project-id').value || '').trim(),
-            authDomain: String(document.getElementById('fb-auth-domain').value || '').trim(),
-            path: String(document.getElementById('fb-path').value || 'events/meeting42').trim().replace(/^\/+|\/+$/g, '') || 'events/meeting42',
-          };
-          saveFirebaseConfig(fbConfig);
-          lastRemoteSignature = '';
-          startFirebasePolling();
-          pushToFirebase();
-          showToast('บันทึกและเริ่มซิงก์ Firebase แล้ว');
-        });
-
-        document.getElementById('btn-fb-test-sync')?.addEventListener('click', () => {
-          pullFromFirebase(true);
-        });
-
-        document.getElementById('btn-fb-clear')?.addEventListener('click', () => {
-          fbConfig = { apiKey: '', authDomain: '', databaseURL: '', projectId: '', path: 'events/meeting42' };
-          try {
-            localStorage.removeItem(FB_STORAGE_KEY);
-          } catch (_err) {
-            // ignore
-          }
-          populateFirebaseForm();
-          startFirebasePolling();
-          showToast('ล้างค่า Firebase Config แล้ว');
-        });
-
-        document.getElementById('btn-copy-embed-code')?.addEventListener('click', () => {
-          const ok = safeCopyText(buildEmbedConfigSnippet());
-          showToast(ok ? 'คัดลอกโค้ดฝัง Config แล้ว' : 'ไม่สามารถคัดลอกโค้ดได้');
-        });
-
-        document.getElementById('btn-download-embedded-html')?.addEventListener('click', downloadEmbeddedHtml);
       }
 
-      // ---------------- Strict Decoupled Boot ----------------
       try {
         bindEvents();
-      } catch (_err) {
-        // Never block navigation
-      }
-
-      try {
         updateCountdown();
         setInterval(updateCountdown, 1000);
         renderCarousel();
         startCarouselTimer();
         renderMap();
         selectStaffTable(selectedStaffCode);
+        startFirebaseRealtimeSync();
       } catch (_err) {
         clearCorruptCache();
-      }
-
-      // Firebase sync runs strictly after UI is ready and isolated from UI errors
-      try {
-        startFirebasePolling();
-      } catch (_err) {
-        setSyncStatus('local', 'โหมดเครื่องนี้');
       }
     })();
   </script>
