@@ -712,9 +712,7 @@
       <div class="rounded-2xl border border-dashed border-gold/70 p-4 text-center space-y-2 bg-navy/5">
         <div class="text-xs font-bold text-navy">สแกน QR LINE เพื่อจองโต๊ะกับสตาฟ</div>
         <div class="mx-auto w-36 h-36 rounded-xl bg-white border border-navy/15 p-2 flex items-center justify-center">
-          <svg viewBox="0 0 100 100" class="w-full h-full text-navy" fill="currentColor" aria-label="LINE QR Code">
-            <img src="https://instasize.com/api/image/35b6a9cbd0ac930f704886b534e83e6bdceb806ce3fe7c7e180a3359bf760f51.jpeg" alt="QR LINE สำหรับจองโต๊ะ" class="w-full h-full object-contain rounded-lg" />
-          </svg>
+          <img src="https://instasize.com/api/image/35b6a9cbd0ac930f704886b534e83e6bdceb806ce3fe7c7e180a3359bf760f51.jpeg" alt="QR LINE สำหรับจองโต๊ะ" class="w-full h-full object-contain rounded-lg" />
         </div>
         <div class="text-[11px] text-slate-500">แจ้งรหัสโต๊ะและชื่อรุ่นกับทีมงาน</div>
       </div>
@@ -762,6 +760,18 @@
   <script>
     (function () {
       'use strict';
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyB-UKaGWgsf4AiibaEWjuo_-PFKn3pHvek",
+        authDomain: "meeting-civil-engineerin-14bdf.firebaseapp.com",
+        databaseURL: "https://meeting-civil-engineerin-14bdf-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "meeting-civil-engineerin-14bdf",
+        storageBucket: "meeting-civil-engineerin-14bdf.firebasestorage.app",
+        messagingSenderId: "429789601571",
+        appId: "1:429789601571:web:794a9b3072aa7ad21ab696",
+        measurementId: "G-BS5C83M3LE"
+      };
+      const DB_PATH = "events/meeting42";
 
       const STORAGE_KEY = 'meeting42_ce_tables_v5_clean';
       const SLIDES_STORAGE_KEY = 'meeting42_ce_slides_v2_clean';
@@ -937,6 +947,130 @@
         } catch (_err) {
           showToast('ไม่สามารถบันทึกสไลด์ลง localStorage ได้');
         }
+      }
+
+      let lastRemoteUpdatedAt = 0;
+      let syncPollTimer = null;
+
+      function getDbBaseUrl() {
+        return String(firebaseConfig.databaseURL || '').trim().replace(/\/+$/, '');
+      }
+
+      function setSyncBadge(text, state) {
+        const badge = document.getElementById('sync-status-badge');
+        if (!badge) return;
+        badge.textContent = text;
+        if (state === 'live') {
+          badge.dataset.live = '1';
+          badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-300';
+        } else if (state === 'error') {
+          badge.dataset.live = '0';
+          badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-red-50 text-red-700 border border-red-300';
+        } else {
+          badge.dataset.live = '0';
+          badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-navy border border-gold/50';
+        }
+      }
+
+      function applyRemotePayload(remote) {
+        if (!remote || typeof remote !== 'object') return false;
+        let changed = false;
+
+        if (remote.tables && typeof remote.tables === 'object') {
+          const normalized = normalizeTables(remote.tables);
+          if (JSON.stringify(normalized) !== JSON.stringify(tablesData)) {
+            tablesData = normalized;
+            saveTables();
+            changed = true;
+          }
+        }
+
+        if (Array.isArray(remote.slides) && remote.slides.length > 0) {
+          if (JSON.stringify(remote.slides) !== JSON.stringify(slidesData)) {
+            slidesData = remote.slides;
+            saveSlides();
+            changed = true;
+          }
+        }
+
+        if (changed) {
+          renderCarousel();
+          renderMap();
+          renderStaffList();
+          selectStaffTable(selectedStaffCode);
+          renderStaffSlideList();
+        }
+        return changed;
+      }
+
+      async function pushStateToFirebase(notifyUser) {
+        const baseUrl = getDbBaseUrl();
+        if (!baseUrl) return;
+        const updatedAt = Date.now();
+        const payload = {
+          updatedAt,
+          tables: tablesData,
+          slides: slidesData,
+        };
+        try {
+          const res = await fetch(`${baseUrl}/${DB_PATH}.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          lastRemoteUpdatedAt = updatedAt;
+          setSyncBadge('ซิงก์สดแล้ว', 'live');
+          if (notifyUser) showToast('ส่งข้อมูลขึ้น Firebase สำเร็จแล้ว');
+        } catch (_err) {
+          setSyncBadge('ซิงก์ไม่สำเร็จ', 'error');
+          if (notifyUser) showToast('ส่งข้อมูลขึ้น Cloud ไม่สำเร็จ (เก็บไว้ในเครื่องแล้ว)');
+        }
+      }
+
+      async function fetchRemoteOnce(seedIfMissing) {
+        const baseUrl = getDbBaseUrl();
+        if (!baseUrl) {
+          setSyncBadge('โหมดเครื่องนี้', 'local');
+          return;
+        }
+        const endpoint = `${baseUrl}/${DB_PATH}.json?t=${Date.now()}`;
+        try {
+          const res = await fetch(endpoint, { cache: 'no-store' });
+          if (res.status === 401 || res.status === 403) {
+            setSyncBadge('ติดสิทธิ์ Rules', 'error');
+            return;
+          }
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const remote = await res.json();
+          setSyncBadge('ซิงก์สดแล้ว', 'live');
+          if (remote === null) {
+            if (seedIfMissing) await pushStateToFirebase(false);
+            return;
+          }
+          if (remote && typeof remote === 'object') {
+            const ts = Number(remote.updatedAt) || 0;
+            if (ts >= lastRemoteUpdatedAt || ts === 0) {
+              lastRemoteUpdatedAt = Math.max(lastRemoteUpdatedAt, ts);
+              applyRemotePayload(remote);
+            }
+          }
+        } catch (_err) {
+          setSyncBadge('โหมดเครื่องนี้', 'local');
+        }
+      }
+
+      function startFirebaseRealtimeSync() {
+        const baseUrl = getDbBaseUrl();
+        if (!baseUrl) {
+          setSyncBadge('โหมดเครื่องนี้', 'local');
+          return;
+        }
+        fetchRemoteOnce(true);
+        clearInterval(syncPollTimer);
+        syncPollTimer = setInterval(() => {
+          fetchRemoteOnce(false);
+        }, 3000);
       }
 
       let tablesData = loadTables();
@@ -1130,7 +1264,7 @@
           document.getElementById(`page-${p}`)?.classList.toggle('hidden', p !== page);
           document.getElementById(`tab-${p}`)?.classList.toggle('active', p === page);
         });
-        if (page === 'map') renderMap();
+        if (page === 'map') { renderMap(); fetchRemoteOnce(false); }
         if (page === 'staff') renderStaffList();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
@@ -1377,6 +1511,7 @@
               saveSlides();
               renderCarousel();
               renderStaffSlideList();
+              pushStateToFirebase(false);
             }
             return;
           }
@@ -1449,6 +1584,7 @@
           renderCarousel();
           renderStaffSlideList();
           selectStaffSlide(selectedSlideIndex);
+          pushStateToFirebase(false);
           showToast('เพิ่มโพสต์ใหม่แล้ว');
         });
 
@@ -1460,6 +1596,7 @@
           renderCarousel();
           renderStaffSlideList();
           selectStaffSlide(0);
+          pushStateToFirebase(false);
           showToast('รีเซ็ตสไลด์เริ่มต้น 4 หน้าแล้ว');
         });
 
@@ -1475,6 +1612,7 @@
           renderCarousel();
           renderStaffSlideList();
           selectStaffSlide(selectedSlideIndex);
+          pushStateToFirebase(false);
           showToast('ลบโพสต์เรียบร้อยแล้ว');
         });
 
@@ -1492,6 +1630,7 @@
           saveSlides();
           renderCarousel();
           renderStaffSlideList();
+          pushStateToFirebase(false);
           showToast(`บันทึกโพสต์ #${selectedSlideIndex + 1} แล้ว`);
         });
 
@@ -1551,7 +1690,7 @@
         });
 
         document.getElementById('btn-clear-corrupt-cache')?.addEventListener('click', clearCorruptCache);
-        document.getElementById('btn-force-cloud-sync')?.addEventListener('click', () => showToast('บันทึกข้อมูลในเครื่องเรียบร้อยแล้ว'));
+        document.getElementById('btn-force-cloud-sync')?.addEventListener('click', () => pushStateToFirebase(true));
 
         document.getElementById('btn-staff-logout')?.addEventListener('click', () => {
           document.getElementById('staff-password').value = '';
@@ -1574,6 +1713,7 @@
           saveTables();
           renderStaffList();
           renderMap();
+          pushStateToFirebase(false);
           showToast(`บันทึกโต๊ะ ${t.code} เรียบร้อยแล้ว`);
         });
 
@@ -1584,6 +1724,7 @@
           saveTables();
           selectStaffTable(selectedStaffCode);
           renderMap();
+          pushStateToFirebase(false);
           showToast(`รีเซ็ตโต๊ะ ${selectedStaffCode} แล้ว`);
         });
 
@@ -1593,6 +1734,7 @@
           renderStaffList();
           selectStaffTable(selectedStaffCode);
           renderMap();
+          pushStateToFirebase(false);
           showToast('รีเซ็ตสถานะโต๊ะทั้งหมด 35 โต๊ะแล้ว');
         });
 
@@ -1635,6 +1777,7 @@
         startCarouselTimer();
         renderMap();
         selectStaffTable(selectedStaffCode);
+        startFirebaseRealtimeSync();
       } catch (_err) {
         clearCorruptCache();
       }
